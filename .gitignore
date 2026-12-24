@@ -1,0 +1,6 @@
+node_modules/
+android/
+# the signing key must never be committed
+*.jks
+*.keystore
+*.p12

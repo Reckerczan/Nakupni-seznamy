@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nákupní seznamy</title>
+<meta name="claude:search" content="Aplikace nákupních seznamů v češtině. Lze zakládat seznamy s datem, přidávat položky a odškrtávat je v obchodě. Barevný vzhled pro telefon se světlým i tmavým režimem a nastavením velikosti textu a barvy.">
+<style>
+:root{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#6d3fc0;--accent2:#9b6ae6;--danger:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#8b5cf6;--accent2:#5b32a8;--danger:#ff7b6b}}
+:root[data-theme=light]{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#6d3fc0;--accent2:#9b6ae6;--danger:#c0392b}
+:root[data-theme=dark]{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#8b5cf6;--accent2:#5b32a8;--danger:#ff7b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on,#fff);margin:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top))) 10px 0;padding:16px 16px 20px;border-radius:32px;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+.wrap{max-width:560px;margin:0 auto}
+header h1{margin:6px 0 0;font-size:1.65rem;overflow-wrap:anywhere}
+header p{margin:2px 0 0;opacity:.9}
+#back{color:inherit;background:#8883;border-radius:99px;padding:8px 14px}
+.bar{height:8px;border-radius:9px;background:#8886;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--on,#fff);transition:width .3s}
+main{max-width:560px;margin:0 auto;padding:16px 14px calc(130px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 8px 10px 14px;margin-bottom:10px;box-shadow:0 2px 8px #0000000d}
+li.done{opacity:.6}
+li.done .name{text-decoration:line-through}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:30px;height:30px;margin:0;flex:none;border:2px solid color-mix(in srgb,var(--accent) 70%,var(--ink));border-radius:10px;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{content:"";width:7px;height:14px;border:solid var(--on,#fff);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.main{flex:1;min-width:0;text-align:left;padding:6px 0;overflow-wrap:anywhere}
+.name{display:block;font-weight:600}
+.sub{display:block;color:var(--mute);font-size:.85rem}
+.del{color:var(--mute);font-size:1.4rem;width:42px;height:42px;flex:none}
+.del.sure{color:#fff;background:var(--danger);border-radius:12px;font-size:.85rem;width:72px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:20px 4px 8px}
+.empty{text-align:center;color:var(--mute);padding:48px 20px}
+.empty b{display:block;font-size:3rem}
+#form{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));background:var(--bg);border-top:1px solid var(--line)}
+#form div{max-width:532px;margin:0 auto;display:flex;gap:10px}
+#new{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;outline-color:var(--accent)}
+#add{background:var(--accent);color:var(--on,#fff);border-radius:16px;width:56px;font-size:1.8rem}
+#status{color:var(--danger);text-align:center;font-size:.85rem;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:38px}
+#gear,#arch{color:inherit;background:#8883;border-radius:99px;padding:8px 14px}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:20px;width:min(340px,90vw)}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 12px}
+dialog button{display:block;width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+dialog button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on,#fff)}
+#colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;margin-bottom:8px}
+#colors button{width:48px;height:48px;margin:0;padding:0;border-radius:50%}
+#colors button[aria-pressed=true]{background:var(--c);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
+dialog h3+button{margin-top:0}
+.ren{width:40px;height:40px;flex:none;display:grid;place-content:center;border-radius:12px;background:#8882;margin-right:-8px}
+.ren svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rename input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.right{margin-left:auto;display:flex;gap:8px}
+.back-btn{flex:none;background:#8882;border-radius:12px;padding:8px 10px;font-size:.85rem}
+#form[hidden]{display:none}
+li.item{padding-top:5px;padding-bottom:5px;margin-bottom:6px;border-radius:14px}
+li.item .main{padding:4px 0}
+li.item .ren,li.item .del{height:36px}
+li.item input[type=checkbox]{width:28px;height:28px}
+li[data-id]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+li.drag{cursor:grabbing}
+#help{color:inherit;background:#8883;border-radius:99px;width:40px;height:40px;font-weight:700;font-size:1.15rem}
+#helpbox{width:min(380px,92vw);max-height:85vh}
+#helpbox h4{margin:14px 0 2px}
+#helpbox h3{text-align:center;font-size:1.5rem}
+/* thin divider with fading ends above every chapter */
+#helpbox h4::before,#helpbox .author::before{content:"";display:block;height:1px;margin:0 8px 14px;background:linear-gradient(90deg,transparent,#8a8a8a 30%,#8a8a8a 70%,transparent)}
+#helpbox .author{margin:36px 0 8px;text-align:center}
+/* plus button follows the hand setting: left-handed left, right-handed right */
+html:not(.righty) #add{order:-1}
+#helpbox p{margin:0}
+body{--page:color-mix(in srgb,var(--accent) 24%,var(--bg));--rim:#ffffffb0;--pill:#ffffff70;--shine:#ffffff40;background:var(--page)}
+@media (prefers-color-scheme:dark){body{--rim:#ffffff30;--pill:#ffffff18;--shine:#ffffff10}}
+:root[data-theme=light] body{--rim:#ffffffb0;--pill:#ffffff70;--shine:#ffffff40}
+:root[data-theme=dark] body{--rim:#ffffff30;--pill:#ffffff18;--shine:#ffffff10}
+#form{background:var(--page)}
+h2,.empty{color:color-mix(in srgb,var(--ink) 75%,transparent)}
+header{color:var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));-webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -8px 20px var(--shine),0 10px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+#back,#gear,#arch,#help{background:var(--pill);border:1px solid var(--rim)}
+.bar{background:#8884}.bar i{background:var(--accent)}
+.top{flex-wrap:wrap;gap:6px}.right{gap:6px}
+#back,#gear,#arch{white-space:nowrap;padding:8px 10px;font-size:.9rem}
+/* pattern */
+body,#form{background:var(--pattern,none),var(--page)}
+#bgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bgs button{margin:0}
+/* convex header */
+header{background:radial-gradient(120% 90% at 50% -10%,var(--shine),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 22%,transparent) 0%,color-mix(in srgb,var(--accent) 10%,transparent) 55%,color-mix(in srgb,var(--accent) 24%,transparent) 100%);-webkit-backdrop-filter:blur(1px) saturate(1.4);backdrop-filter:blur(1px) saturate(1.4);border-bottom-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:inset 0 3px 2px var(--rim),inset 0 14px 18px var(--shine),inset 0 -14px 20px color-mix(in srgb,var(--accent) 45%,transparent),0 3px 0 color-mix(in srgb,var(--accent) 55%,#000 10%),0 14px 26px color-mix(in srgb,var(--accent) 40%,#0004)}
+#back,#gear,#arch,#help{box-shadow:inset 0 2px 1px var(--rim),0 3px 6px color-mix(in srgb,var(--accent) 45%,transparent)}
+#back:active,#gear:active,#arch:active,#help:active{transform:translateY(2px);box-shadow:none}
+/* toolbar: four fixed slots, hidden buttons keep their place */
+.top{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px}
+.right{display:contents}
+.top #back,.top #arch,.top #gear,.top #help{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 calc((100% - 18px)/4);height:54px;margin:0;padding:0 2px;border-radius:18px;font-weight:600;font-size:min(.75rem,3.3vw,14px);white-space:nowrap;overflow:hidden}
+.top button[hidden]{display:none!important}
+.top i{font-style:normal;font-size:20px;line-height:22px}
+#help i{font-weight:700}
+header h1,header p{text-align:center}
+/* right-handed: edit and delete on the left, checkbox on the right */
+.righty li[data-id]{padding-left:8px;padding-right:14px}
+.righty li[data-id] .ren{order:-2;margin-right:0}
+.righty li[data-id] .del{order:-1;margin-left:-8px}
+.righty li[data-id] input[type=checkbox]{order:1}
+#hands,#simples{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hands button,#simples button{margin:0}
+.simple li:not(.arch) .main>.sub{display:none}
+header #info[hidden]{display:none}
+/* white theme needs outlines so controls stay visible */
+.white #add,.white dialog button[aria-pressed=true]:not([title]),.white input[type=checkbox]:checked{border:2px solid #8a909a}
+.white .bar i{background:#8a909a}
+.white .top #back,.white .top #arch,.white .top #gear,.white .top #help,.white header{border-color:#b9bec6}
+.white li.drag{border-color:#8a909a}
+#colors button[title="Bílá"]{border-color:#8a909a}
+/* header stays on top, the list slides underneath */
+header{position:sticky;top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top)));z-index:4;-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);background-color:color-mix(in srgb,var(--page) 20%,transparent)}
+li[data-id]{scroll-margin:var(--hh,200px) 0 90px}
+.top #back,.top #arch,.top #gear,.top #help{font-size:min(12px,3.4vw)}
+/* compact header inside a shopping list */
+.compact header{padding:8px 10px 10px;border-radius:24px}
+.compact .top #back,.compact .top #arch,.compact .top #gear{flex-direction:row;gap:4px;height:38px;flex-basis:calc((100% - 12px)/3);border-radius:14px}
+.compact .top i{font-size:16px;line-height:18px}
+.compact header h1{font-size:1.25rem;margin-top:6px;line-height:1.2}
+.compact header p{margin:0;font-size:.85rem}
+.compact .bar{height:5px;margin-top:6px}
+.compact main{padding-top:10px}
+/* row buttons stay centred at every text size */
+li .del{display:grid;place-content:center;font-size:24px;line-height:1;padding:0}
+li .del.sure{font-size:13px}
+/* archive rows: left-handed buttons on the left, right-handed on the right */
+html:not(.righty) li.arch{padding-left:8px;padding-right:14px}
+html:not(.righty) li.arch .del{order:-2}
+html:not(.righty) li.arch .back-btn{order:-1}
+#helpbox h3~p{margin-bottom:6px}
+/* close button of the help stays visible over the text */
+#helpbox[open]{padding-bottom:0}
+#helpclose{position:sticky;bottom:12px;margin:12px 0;background:var(--accent);border-color:var(--accent);color:var(--on,#fff);box-shadow:0 0 0 12px var(--card)}
+.white #helpclose{border-color:#8a909a}
+/* a very long name must not let the fixed header cover the screen */
+header h1,header p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* bottom bar: the same convex frosted glass as the header */
+#form{background:none;border:0;padding:8px 10px calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));z-index:4}
+#form div{max-width:540px;padding:10px;border-radius:32px}
+#form div{color:var(--ink);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));-webkit-backdrop-filter:blur(9px) saturate(1.6);backdrop-filter:blur(9px) saturate(1.6);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -8px 20px var(--shine),0 10px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+#form div{background:radial-gradient(120% 90% at 50% -10%,var(--shine),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 22%,transparent) 0%,color-mix(in srgb,var(--accent) 10%,transparent) 55%,color-mix(in srgb,var(--accent) 24%,transparent) 100%);-webkit-backdrop-filter:blur(1px) saturate(1.4);backdrop-filter:blur(1px) saturate(1.4);border-bottom-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:inset 0 3px 2px var(--rim),inset 0 14px 18px var(--shine),inset 0 -14px 20px color-mix(in srgb,var(--accent) 45%,transparent),0 3px 0 color-mix(in srgb,var(--accent) 55%,#000 10%),0 14px 26px color-mix(in srgb,var(--accent) 40%,#0004)}
+#form div{-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);background-color:color-mix(in srgb,var(--page) 20%,transparent)}
+#new{border-radius:22px;border-color:var(--rim);box-shadow:inset 0 2px 5px color-mix(in srgb,var(--accent) 25%,transparent)}
+#add{border-radius:22px;box-shadow:inset 0 2px 1px #ffffff66,0 3px 8px color-mix(in srgb,var(--accent) 50%,transparent)}
+.white #form div{border-color:#b9bec6}
+/* entry field: narrow side padding leaves more room for the hint */
+#new{padding:14px 12px}
+/* settings: a list of categories that open on tap */
+#settings details{border:2px solid var(--line);border-radius:14px;margin-bottom:8px}
+#settings summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:12px 14px;font-weight:600}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary::after{content:"›";font-size:1.4rem;line-height:1;transition:transform .2s}
+#settings details[open]{border-color:var(--accent)}
+#settings details[open] summary::after{transform:rotate(90deg)}
+#settings .body{padding:0 10px 10px}
+#settings .body>button:first-child{margin-top:0}
+.white #settings details[open]{border-color:#8a909a}
+/* one topic at a time: the other rows and the list's own button step aside */
+#settings:has(details[open]) details:not([open]),#settings:has(details[open])>h3,#settings:has(details[open])>#close{display:none}
+#settings details[open]{border:0;margin:0}
+#settings details[open] summary{justify-content:flex-start;padding:0 0 12px;font-size:1.17rem}
+#settings details[open] summary::after{display:none}
+#settings details[open] .body{padding:0}
+#settings .body>.done,#settings>#close{margin-top:32px}
+/* colour strength: "vivid" tints the whole app much more */
+#tones{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+#tones button{margin:0}
+.vivid body{--page:color-mix(in srgb,var(--accent) 52%,var(--bg))}
+.vivid header,.vivid #form div{background-color:color-mix(in srgb,var(--accent) 34%,transparent);border-color:color-mix(in srgb,var(--accent) 75%,#fff)}
+.vivid li{border:2px solid color-mix(in srgb,var(--accent) 60%,var(--card))}
+.vivid input[type=checkbox]{border-color:var(--accent)}
+.vivid h2,.vivid .empty{color:var(--ink)}
+.vivid.white li{border-color:#b9bec6}
+/* vivid white: same visible checkbox as soft white */
+.vivid.white input[type=checkbox]{border-color:color-mix(in srgb,var(--accent) 70%,var(--ink))}
+.vivid.white input[type=checkbox]:checked{border-color:#8a909a}
+/* rich dark colours: white labels on a deeper background */
+.vivid.deep body{--page:color-mix(in srgb,var(--accent) 72%,var(--bg))}
+.deep header h1,.deep header p,.deep h2,.deep .empty{color:#fff;opacity:1;text-shadow:0 1px 3px #0009}
+.vivid.deep header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 72%,transparent),color-mix(in srgb,var(--accent) 88%,transparent))}
+.deep .bar i{background:#fff}
+/* short notice just above the entry bar */
+#toast{position:fixed;left:50%;bottom:100px;z-index:6;width:max-content;max-width:90vw;text-align:center;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:99px;font-weight:600;box-shadow:0 8px 22px #0005;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,16px) scale(.9);transition:opacity .25s,transform .25s,visibility .25s}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+/* lifted row while reordering */
+li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
+#content ul.sorting li:not(.drag){scale:.95;opacity:.6}
+#content li.drag{z-index:30;opacity:1;scale:1.07;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent),0 22px 34px #0007,0 6px 10px #0005}
+#content li.drag.landing{scale:1}
+.white #content li.drag{border-color:#8a909a}
+@media (prefers-reduced-motion:reduce){li[data-id]{transition:none}}
+/* secret change history */
+#helpbox h3{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#histbox{width:min(380px,92vw);max-height:85vh}
+#histbox[open]{padding-bottom:0}
+#histbox .hist{border-bottom:1px solid var(--line);padding:8px 0}
+#histbox .hist p{margin:2px 0 0}
+#histclose{position:sticky;bottom:12px;margin:12px 0;background:var(--accent);border-color:var(--accent);color:var(--on,#fff);box-shadow:0 0 0 12px var(--card)}
+.white #histclose{border-color:#8a909a}
+/* switch between shopping lists and notes, first slot on the main screen */
+.top #mode{display:flex;align-items:center;justify-content:center;flex:0 0 calc((100% - 18px)/4);height:54px;padding:0 3px;border-radius:18px;background:var(--pill);border:1px solid var(--rim);box-shadow:inset 0 2px 1px var(--rim),0 3px 6px color-mix(in srgb,var(--accent) 45%,transparent);font-weight:600;font-size:min(11px,3.1vw);line-height:1.15;text-align:center;overflow:hidden}
+.top #mode{flex-direction:column;line-height:1.1}
+/* arrow stays at a fixed height, whatever the length of the label */
+.top #mode{justify-content:flex-start;padding-top:0;padding-bottom:8px;line-height:1.05}
+.top #mode{position:relative}
+.top #mode svg{position:absolute;top:3px;left:50%;transform:translateX(-50%)}
+/* three-line label sits lower to leave room for the arrow */
+.top #mode.long{padding-bottom:3px}
+/* the label sits on the bottom, level with the labels of the other buttons */
+.top #mode span{margin-top:auto}
+.top #mode:active{transform:translateY(2px);box-shadow:none}
+.white .top #mode{border-color:#b9bec6}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na poznámky</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<h1 id="title">Nákupní seznamy</h1>
+<p id="info">Načítám…</p>
+<div class="bar" id="bar" hidden><i></i></div>
+</div></header>
+<dialog id="settings"><h3>Nastavení</h3>
+<details name="set"><summary>🔠 Velikost textu</summary><div class="body">
+<button data-size="76">Nejmenší</button>
+<button data-size="87">Malé</button>
+<button data-size="93">Menší</button>
+<button data-size="100">Normální</button>
+<button data-size="115">Větší</button>
+<button data-size="132">Velké</button>
+<button data-size="150">Největší</button>
+</div></details>
+<details name="set"><summary>✋ Ovládání</summary><div class="body">
+<div id="hands">
+<button data-hand="left">Pro leváky</button><button data-hand="right">Pro praváky</button></div>
+</div></details>
+<details name="set"><summary>🖼️ Pozadí</summary><div class="body">
+<div id="bgs"></div>
+</div></details>
+<details name="set"><summary>🎨 Barva</summary><div class="body">
+<div id="tones"><button data-tone="vivid">Syté</button><button data-tone="soft">Tlumené</button></div>
+<div id="colors"></div>
+</div></details>
+<details name="set"><summary>🧹 Zjednodušený režim</summary><div class="body">
+<div id="simples"><button data-simple="on">Zapnuto</button><button data-simple="off">Vypnuto</button></div>
+</div></details>
+<button id="close">Hotovo</button></dialog>
+<dialog id="finish"><h3 id="finishq">Přesunout nákup mezi ukončené?</h3>
+<button id="finyes">Ano</button>
+<button id="finno">Ne</button></dialog>
+<dialog id="rename"><form method="dialog" id="renform"><h3>Přejmenovat</h3>
+<input type="text" id="renval" maxlength="1500" autocomplete="off" aria-label="Nový název">
+<button value="ok" id="renok">Uložit</button>
+<button type="button" id="rencancel">Zrušit</button></form></dialog>
+<dialog id="helpbox"><h3>Nápověda</h3>
+<p><b>Vítejte v české aplikaci Nákupní seznamy!</b></p>
+<p>Pomůže vám připravit si nákup doma a v&nbsp;obchodě si pohodlně odškrtávat, co už máte v&nbsp;košíku. Na nic tak nezapomenete.</p>
+<p>Děkujeme, že jste si ji vybrali.</p>
+<h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
+<h4>🧺 Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
+<h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
+<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek se aplikace zeptá, zda má nákup ukončit.</p>
+<h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
+<h4>↕️ Změna pořadí</h4><p>Podržte prst na názvu, až se řádek zvýrazní, a přetáhněte ho.</p>
+<h4>× Archivace</h4><p>Křížek přesune seznam nebo položku do archivu, nic se hned nemaže.</p>
+<h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované seznamy, uvnitř seznamu jeho položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
+<h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
+<h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
+<!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.28<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<button id="helpclose">Zpět</button></dialog>
+<dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
+<button id="histclose">Zpět</button></dialog>
+<main><p id="status" role="status"></p><div id="content"></div></main>
+<div id="toast" role="alert"></div>
+<form id="form"><div>
+<input id="new" autocomplete="off" maxlength="1500" enterkeyhint="done">
+<button id="add" aria-label="Přidat" disabled>+</button>
+</div></form>
+<script>
+const $=id=>document.getElementById(id);
+let lists={},view=null,col=null,ready=false,sure=null,shownView;
+const pending={},chain={},KEY="nakup-v1";
+// notes share everything with shopping lists, only the wording differs
+let notes=false;try{notes=localStorage.getItem("nakup-mode")==="notes"}catch(e){}
+const say=(shop,note)=>notes?note:shop;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=(t,year)=>new Date(t).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric",...(year&&{year:"numeric"})});
+const fail=()=>$("status").textContent="Změnu se nepodařilo uložit. Zkontrolujte připojení.";
+
+function persist(id){
+  if(!col){try{localStorage.setItem(KEY,JSON.stringify(lists))}catch(e){fail()}return}
+  const data=lists[id]?JSON.parse(JSON.stringify(lists[id])):null;
+  pending[id]=(pending[id]||0)+1;
+  chain[id]=(chain[id]||Promise.resolve())
+    .then(()=>data?col.doc(id).set(data):col.doc(id).delete())
+    .then(()=>$("status").textContent="",fail)
+    .then(()=>{pending[id]--});
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function row(key,done,name,sub,onCheck,onOpen,onDel,onRename){
+  const li=el("li",done?"done":"");
+  const c=el("input");c.type="checkbox";c.checked=done;c.setAttribute("aria-label",name);c.onchange=()=>onCheck(c.checked);
+  const m=el(onOpen?"button":"div","main");
+  m.append(el("span","name",name));if(sub)m.append(el("span","sub",sub));
+  if(onOpen)m.onclick=onOpen;
+  const d=el("button","del","×");
+  d.setAttribute("aria-label","Do archivu "+name);
+  d.onclick=()=>fly(li,$("arch"),()=>moveRow(null,onDel));
+  const p=el("button","ren");
+  p.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1zM14.5 6.5l3 3"/></svg>';
+  p.title="Přejmenovat";p.setAttribute("aria-label","Přejmenovat "+name);
+  p.onclick=()=>askName(name,onRename);
+  li.dataset.id=key;li.append(c,m,p,d);return li;
+}
+let renameDone=null;
+function askName(old,done){
+  renameDone=done;$("renval").value=old;$("rename").showModal();$("renval").select();
+}
+function archRow(key,name,sub,onRestore,onDel){
+  const li=el("li","arch"),m=el("div","main");
+  m.append(el("span","name",name),el("span","sub",sub));
+  const b=el("button","back-btn","↩ Obnovit");b.onclick=()=>fly(li,$("back"),()=>{arriving=key;onRestore()});
+  const d=el("button",sure===key?"del sure":"del",sure===key?"Smazat?":"×");
+  d.setAttribute("aria-label","Trvale smazat "+name);
+  d.onclick=()=>{if(sure===key){sure=null;shatter(li,onDel)}else{sure=key;render();setTimeout(()=>{if(sure===key){sure=null;render()}},4000)}};
+  li.append(m,b,d);return li;
+}
+function renderArchive(root){
+  const rows=[];
+  if(view){
+    const x=lists[view];
+    $("title").textContent="🗄️ Archiv položek";
+    $("info").textContent=x.name+" · smazání v archivu je nevratné.";
+    for(const i of x.items.filter(i=>i.archived))rows.push(archRow(i.id,i.name,"Archivovaná položka",
+      ()=>{delete i.archived;persist(view);location.hash="s-"+view},
+      ()=>{x.items=x.items.filter(y=>y!==i);persist(view);render()}));
+  }else{
+    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv poznámek");
+    $("info").textContent="Smazání v archivu je nevratné.";
+    for(const [id,x] of Object.entries(lists).filter(a=>a[1].archived&&!!a[1].note===notes))rows.push(archRow(id,x.name,
+      "Založeno "+fmt(x.created,x.done)+" · položek: "+x.items.filter(i=>!i.archived).length,
+      ()=>{delete x.archived;persist(id);location.hash="home"},
+      ()=>{delete lists[id];persist(id);render()}));
+  }
+  section(root,rows);
+  if(!rows.length)root.append(empty("🗄️","Archiv je prázdný."));
+}
+function section(root,rows,title){
+  if(!rows.length)return;
+  if(title)root.append(el("h2","",title));
+  const u=el("ul");u.append(...rows);root.append(u);
+}
+function empty(icon,text){const d=el("div","empty");d.append(el("b","",icon),el("span","",text));return d}
+
+function render(){
+  if(!ready||drag?.on||moving)return;
+  $("info").hidden=simple&&!(location.hash==="#archive"||location.hash.startsWith("#a-"));
+  const root=$("content");root.textContent="";
+  const l=view&&lists[view]&&!lists[view].archived?lists[view]:null;
+  if(l)notes=!!l.note;
+  $("mode").classList.toggle("long",notes);
+  $("mode").lastChild.textContent=say("Jdi na poznámky","Jdi na nákupní seznamy");
+  const arch=location.hash==="#archive"||(location.hash.startsWith("#a-")&&!!l);
+  document.body.classList.toggle("compact",!!l&&!arch);
+  $("form").hidden=arch;$("arch").hidden=arch;
+  $("back").hidden=!l&&!arch;
+  $("help").hidden=!!l||arch;$("mode").hidden=!!l||arch;$("bar").hidden=!l||arch;
+  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Poznámky");
+  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nová poznámka…");
+  $("add").disabled=false;
+  if(arch){renderArchive(root)}else if(l){
+    const items=l.items.filter(i=>!i.archived),n=items.filter(i=>i.done).length;
+    $("title").textContent=l.name;
+    $("info").textContent=fmt(l.created,l.done)+say(" · v\u00a0košíku "," · hotovo ")+n+" z "+items.length;
+    $("bar").firstChild.style.width=(items.length?n/items.length*100:0)+"%";
+    const make=i=>{const li=row(i.id,i.done,i.name,null,
+      v=>{moveRow(i.id,()=>{i.done=v;persist(view)});if(v)askFinish(view)},null,
+      ()=>{i.archived=Date.now();persist(view);render()},
+      t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
+    section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?"));
+    section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo"));
+    if(!items.length)root.append(empty(say("🥕","📝"),say("Seznam je prázdný. Přidejte první položku.","Poznámka je prázdná. Přidejte první položku.")));
+  }else{
+    $("title").textContent=say("Nákupní seznamy","Poznámky");
+    const all=Object.entries(lists).filter(a=>!a[1].archived&&!!a[1].note===notes).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
+    const open=all.filter(a=>!a[1].done).length;
+    $("info").textContent=say("Čekající nákupy: ","Aktivní poznámky: ")+open;
+    const make=([id,x])=>{
+      const its=x.items.filter(i=>!i.archived),n=its.filter(i=>i.done).length;
+      return row(id,x.done,x.name,"Založeno "+fmt(x.created,x.done)+" · "+n+"/"+its.length+say(" v\u00a0košíku"," hotovo"),
+        v=>moveRow(id,()=>{x.done=v;persist(id)}),
+        ()=>{location.hash="s-"+id},
+        ()=>{x.archived=Date.now();persist(id);render()},
+        t=>{if(lists[id]){lists[id].name=t;persist(id);render()}});
+    };
+    section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní poznámky"));
+    section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové poznámky"));
+    if(!all.length)root.append(empty(say("🧺","📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádná poznámka. Napište název dole a ťukněte na +.")));
+  }
+}
+// offer to finish the shopping once every item is in the basket
+let finishId=null,finishTimer;
+const allDone=id=>{const x=lists[id];if(!x||x.done||x.archived)return false;const its=x.items.filter(i=>!i.archived);return its.length>0&&its.every(i=>i.done)};
+function askFinish(id){
+  clearTimeout(finishTimer);
+  finishTimer=setTimeout(()=>{if(view===id&&location.hash==="#s-"+id&&allDone(id)){finishId=id;$("finishq").textContent=say("Přesunout nákup mezi ukončené?","Přesunout poznámku mezi hotové?");$("finish").showModal()}},750);
+}
+// go to the overview first, then slide the list down to the finished ones in sight of the user
+function finishShopping(id){
+  setTimeout(()=>{
+    location.hash="home";
+    setTimeout(()=>{
+      const x=lists[id],find=()=>document.querySelector(`#content li[data-id="${id}"]`);
+      if(!x||view)return;
+      find()?.scrollIntoView({block:"center"});
+      moveRow(id,()=>{x.done=true;persist(id)});
+      setTimeout(()=>find()?.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}),700);
+    },750);
+  },320);
+}
+let drag=null,noClick=false;
+function saveOrder(ids){
+  const l=view&&lists[view];
+  if(l){
+    const moved=ids.map(k=>l.items.find(i=>i.id===k)).filter(Boolean);
+    let n=0;l.items=l.items.map(i=>moved.includes(i)?moved[n++]:i);persist(view);
+  }else{
+    const found=ids.filter(k=>lists[k]);
+    const keys=found.map(k=>lists[k].order??lists[k].created).sort((a,b)=>b-a);
+    found.forEach((k,n)=>{if((lists[k].order??lists[k].created)!==keys[n]){lists[k].order=keys[n];persist(k)}});
+  }
+}
+// layout position of a row, ignoring any transform or running animation
+const slot=e=>e.parentNode.getBoundingClientRect().top+e.offsetTop-e.parentNode.offsetTop;
+function place(){
+  const li=drag.li,rows=li.parentNode.children;
+  const top=drag.y-drag.grab,centre=top+li.offsetHeight/2,mid=e=>slot(e)+e.offsetHeight/2;
+  // move the neighbours, not the held row, so the touch stays attached to it
+  const slide=(e,move)=>{
+    const was=e.getBoundingClientRect().top;
+    e.getAnimations().forEach(a=>a.cancel());move();
+    const dy=was-e.getBoundingClientRect().top;
+    if(dy&&!calm())e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:320,easing:"cubic-bezier(.25,1.45,.45,1)"});
+  };
+  let e;
+  while((e=li.previousElementSibling)&&centre<mid(e))slide(e,()=>li.after(e));
+  while((e=li.nextElementSibling)&&centre>mid(e))slide(e,()=>li.before(e));
+  // the held row floats under the finger, a little past the ends of its section at most
+  const last=rows[rows.length-1];
+  const y=Math.min(Math.max(top,slot(rows[0])-24),slot(last)+last.offsetHeight-li.offsetHeight+24);
+  li.style.transform=`translateY(${y-slot(li)}px)`;
+}
+function autoScroll(){
+  if(!drag?.on)return;
+  const step=drag.y<document.querySelector("header").getBoundingClientRect().bottom+30?-8:drag.y>innerHeight-130?8:0;
+  if(step){scrollBy(0,step);place()}
+  requestAnimationFrame(autoScroll);
+}
+function drop(){
+  if(!drag)return;
+  clearTimeout(drag.timer);
+  const {li,on}=drag;drag=null;
+  if(!on)return;
+  noClick=true;setTimeout(()=>noClick=false,100);
+  const from=li.getBoundingClientRect().top,key=li.dataset.id;
+  li.parentNode.classList.remove("sorting");
+  saveOrder([...li.parentNode.children].map(e=>e.dataset.id));
+  render();settle(key,from);
+}
+// the dropped row glides from the finger into its slot
+function settle(key,from){
+  const li=document.querySelector(`#content li[data-id="${key}"]`);
+  if(!li||calm())return;
+  const dy=from-slot(li);
+  li.classList.add("drag");
+  clearTimeout(moving);moving=setTimeout(()=>{moving=null;li.classList.remove("drag");render()},380);
+  li.animate([
+    {transform:`translateY(${dy}px)`,scale:"1.07"},
+    {transform:"none",scale:"1.03",offset:.65},
+    {transform:"none",scale:".98",offset:.82},
+    {transform:"none",scale:"1"}
+  ],{duration:380,easing:"ease-out"});
+  li.classList.add("landing");
+}
+$("content").addEventListener("pointerdown",e=>{
+  const li=e.target.closest("li[data-id]");
+  if(!li||drag||e.button||e.target.closest("input,.ren,.del"))return;
+  drag={li,x:e.clientX,y:e.clientY,on:false};
+  drag.timer=setTimeout(()=>{
+    drag.on=true;drag.grab=drag.y-li.getBoundingClientRect().top;
+    li.classList.add("drag");li.parentNode.classList.add("sorting");place();
+    try{navigator.vibrate?.(30)}catch(err){}
+    autoScroll();
+  },400);
+});
+addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){clearTimeout(drag.timer);drag=null}return}
+  drag.y=e.clientY;place();
+});
+addEventListener("pointerup",drop);
+addEventListener("pointercancel",drop);
+document.addEventListener("touchmove",e=>{if(drag?.on)e.preventDefault()},{passive:false});
+$("content").addEventListener("contextmenu",e=>{if(e.target.closest("li[data-id]"))e.preventDefault()});
+addEventListener("click",e=>{if(noClick){e.preventDefault();e.stopPropagation();noClick=false}},true);
+let moving=null;
+// slide a ticked row to its new place as if dragged there by hand
+function moveRow(key,change){
+  clearTimeout(moving);moving=null;
+  const rows=()=>[...document.querySelectorAll("#content li[data-id]")];
+  const before=new Map(rows().map(e=>[e.dataset.id,e.getBoundingClientRect().top]));
+  change();render();
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(const e of rows()){
+    const dy=before.get(e.dataset.id)-e.getBoundingClientRect().top;
+    const held=e.dataset.id===key;
+    if(held){
+      const side=document.documentElement.classList.contains("righty")?-28:28;
+      e.style.position="relative";e.style.zIndex=5;
+      const up={boxShadow:"0 14px 28px #0005",opacity:1};
+      e.animate([
+        {transform:`translate(0,${dy}px) scale(1)`,opacity:1},
+        {transform:`translate(0,${dy}px) scale(1.05) rotate(${side/20}deg)`,...up,offset:.18},
+        {transform:`translate(${side}px,${dy*.45}px) scale(1.05) rotate(${side/20}deg)`,...up,offset:.55},
+        {transform:`translate(0,0) scale(1.03)`,...up,offset:.88},
+        {transform:"translate(0,0) scale(1)"}
+      ],{duration:650,easing:"ease-in-out"});
+    }else if(dy){
+      e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:420,delay:120,easing:"ease-out",fill:"backwards"});
+    }
+  }
+  moving=setTimeout(()=>{moving=null;render()},680);
+}
+let arriving=null;
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+// offset that puts the centre of a row onto the centre of a toolbar button
+function offset(li,target){
+  const a=li.getBoundingClientRect(),b=target.getBoundingClientRect();
+  return `translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.12)`;
+}
+function lifted(li){li.style.position="relative";li.style.zIndex=5;li.style.pointerEvents="none"}
+function fly(li,target,done){
+  if(calm()||li.style.pointerEvents==="none")return calm()?done():undefined;
+  lifted(li);clearTimeout(moving);moving=setTimeout(()=>{moving=null;done()},560);
+  li.animate([
+    {transform:"none",opacity:1},
+    {transform:"scale(1.05) rotate(-1.5deg)",boxShadow:"0 14px 28px #0005",opacity:1,offset:.2},
+    {transform:offset(li,target),boxShadow:"0 14px 28px #0005",opacity:.15}
+  ],{duration:560,easing:"ease-in",fill:"forwards"});
+}
+function arrive(){
+  const li=arriving&&document.querySelector(`#content li[data-id="${arriving}"]`);
+  arriving=null;
+  if(!li||calm())return;
+  li.scrollIntoView({block:"nearest"});
+  lifted(li);moving=setTimeout(()=>{moving=null;render()},700);
+  li.animate([
+    {transform:offset(li,$("arch")),opacity:.15},
+    {transform:"scale(1.05) rotate(1.5deg)",boxShadow:"0 14px 28px #0005",opacity:1,offset:.8},
+    {transform:"none",opacity:1}
+  ],{duration:680,easing:"ease-out"});
+}
+// break a row into ice-like triangles that fly apart and fade
+function shatter(li,done){
+  if(calm())return done();
+  if(li.style.visibility==="hidden")return;
+  const box=li.getBoundingClientRect(),cols=7,lines=3,jit=()=>Math.random()-.5;
+  const pts=[...Array(lines+1)].map((_,y)=>[...Array(cols+1)].map((_,x)=>[
+    (x+(x&&x<cols?jit()*.8:0))/cols*100,(y+(y&&y<lines?jit()*.7:0))/lines*100]));
+  const layer=document.createElement("div");
+  layer.className="shards";layer.setAttribute("aria-hidden","true");
+  layer.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden";
+  for(let y=0;y<lines;y++)for(let x=0;x<cols;x++){
+    const a=pts[y][x],b=pts[y][x+1],c=pts[y+1][x+1],d=pts[y+1][x];
+    for(const tri of Math.random()<.5?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]]){
+      const piece=li.cloneNode(true);
+      const cx=(tri[0][0]+tri[1][0]+tri[2][0])/3,cy=(tri[0][1]+tri[1][1]+tri[2][1])/3;
+      Object.assign(piece.style,{position:"fixed",left:box.left+"px",top:box.top+"px",width:box.width+"px",height:box.height+"px",margin:0,boxShadow:"none",
+        clipPath:`polygon(${tri.map(p=>p[0]+"% "+p[1]+"%").join(",")})`,transformOrigin:`${cx}% ${cy}%`,
+        backgroundImage:`linear-gradient(${Math.random()*360}deg,#bfe6ff99,#ffffff22 50%,#8fd0ff77)`});
+      layer.append(piece);
+      const dx=(cx-50)*1.6+jit()*50,dy=(cy-50)*.5+jit()*40,turn=jit()*220;
+      piece.animate([
+        {transform:"none",opacity:1},
+        {transform:`translate(${dx*.06}px,${dy*.06}px) rotate(${turn*.03}deg)`,opacity:1,offset:.14},
+        {transform:`translate(${dx*.7}px,${dy+30}px) rotate(${turn*.6}deg)`,opacity:.85,offset:.55},
+        {transform:`translate(${dx}px,${dy+150+Math.random()*90}px) rotate(${turn}deg) scale(.6)`,opacity:0}
+      ],{duration:750+Math.random()*250,easing:"cubic-bezier(.3,.3,.6,1)",fill:"forwards"});
+    }
+  }
+  document.body.append(layer);li.style.visibility="hidden";
+  clearTimeout(moving);
+  moving=setTimeout(()=>{moving=null;layer.remove();moveRow(null,done)},1000);
+  setTimeout(()=>layer.remove(),1100);
+}
+/* ---- window transitions ---- */
+let tap=null,oldDepth=0,shownHash;
+addEventListener("pointerdown",e=>{tap={x:e.clientX,y:e.clientY}},true);
+const point=()=>tap||{x:innerWidth/2,y:innerHeight/2};
+const depth=h=>h.startsWith("#a-")?2:/^#(s-|archive)/.test(h)?1:0;
+// keep a copy of the screen being left and send it away
+function leaving(deeper){
+  const old=$("content"),box=old.getBoundingClientRect(),ghost=old.cloneNode(true),t=deeper?point():{x:innerWidth/2,y:innerHeight/2};
+  ghost.removeAttribute("id");ghost.setAttribute("aria-hidden","true");ghost.inert=true;
+  ghost.style.cssText=`position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;margin:0;pointer-events:none;z-index:3;transform-origin:${t.x-box.left}px ${t.y-box.top}px`;
+  document.body.append(ghost);
+  ghost.animate([{transform:"none",opacity:1},{transform:deeper?"scale(1.25)":"scale(.15) rotate(-2deg)",opacity:0}],
+    {duration:380,easing:"ease-in",fill:"forwards"});
+  setTimeout(()=>ghost.remove(),400);
+}
+function entering(deeper){
+  const c=$("content"),box=c.getBoundingClientRect(),t=point();
+  c.style.transformOrigin=`${t.x-box.left}px ${t.y-box.top}px`;
+  c.animate([{transform:deeper?"scale(.2) rotate(2deg)":"scale(1.15)",opacity:0},{opacity:1,offset:.75},{transform:"none",opacity:1}],
+    {duration:460,easing:"ease-out"});
+  for(const e of document.querySelectorAll("header h1,header p"))
+    e.animate([{transform:"translateY(8px) scale(.9)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"ease-out"});
+}
+// dialogs grow out of the button that opened them and shrink back into it
+document.querySelectorAll("dialog").forEach(d=>{
+  const show=d.showModal.bind(d),shut=d.close.bind(d);
+  let from=null,closing=null;
+  const small=()=>{
+    const b=d.getBoundingClientRect();
+    return `translate(${from.x-b.left-b.width/2}px,${from.y-b.top-b.height/2}px) scale(.12)`;
+  };
+  d.showModal=()=>{
+    if(closing){clearTimeout(closing.timer);closing.anim.cancel();closing=null}
+    if(!d.open)show();
+    from=point();
+    if(!calm())d.animate([{transform:small(),opacity:.15},{transform:"scale(1.03)",opacity:1,offset:.8},{transform:"none",opacity:1}],{duration:380,easing:"ease-out"});
+  };
+  d.close=()=>{
+    if(!d.open||closing)return;
+    if(calm()||!from)return shut();
+    const anim=d.animate([{transform:"none",opacity:1},{transform:small(),opacity:.1}],{duration:300,easing:"ease-in",fill:"forwards"});
+    closing={anim,timer:setTimeout(()=>{closing=null;shut();anim.cancel()},300)};
+  };
+  d.addEventListener("cancel",e=>{e.preventDefault();d.close()});
+});
+document.querySelectorAll("#settings details").forEach(x=>x.addEventListener("toggle",()=>{
+  if(calm()||!$("settings").open)return;
+  $("settings").animate([{transform:x.open?"scale(.75)":"scale(1.12)",opacity:.2},{transform:"none",opacity:1}],{duration:320,easing:"ease-out"});
+}));
+function route(){
+  clearTimeout(moving);moving=null;
+  const h=location.hash.slice(1);
+  const d=depth(location.hash),deeper=d>oldDepth;
+  const move=ready&&shownHash!==undefined&&shownHash!==location.hash&&!arriving&&!calm();
+  oldDepth=d;shownHash=location.hash;
+  if(move)leaving(deeper);
+  view=/^[sa]-/.test(h)?h.slice(2):null;sure=null;
+  if(view!==shownView){if(shownView!==undefined)$("new").value="";shownView=view;scrollTo(0,0)}
+  render();arrive();
+  if(move)entering(deeper);
+}
+addEventListener("hashchange",route);
+new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+24+"px")).observe(document.querySelector("header"));
+$("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();if(t&&renameDone)renameDone(t);renameDone=null;$("rename").close()};
+$("rencancel").onclick=()=>$("rename").close();
+$("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id)};
+$("finno").onclick=()=>{finishId=null;$("finish").close()};
+$("mode").onclick=()=>{
+  if(!ready||moving)return;
+  notes=!notes;try{localStorage.setItem("nakup-mode",notes?"notes":"shop")}catch(e){}
+  $("new").value="";$("toast").classList.remove("on");scrollTo(0,0);render();
+  if(!calm())entering(true);
+};
+$("arch").onclick=()=>{location.hash=view&&lists[view]?"a-"+view:"archive"};
+$("back").onclick=()=>{location.hash=location.hash.startsWith("#a-")&&lists[view]?"s-"+view:"home"};
+let toastTimer;
+function toast(text){
+  const t=$("toast");t.textContent=text;
+  t.style.bottom=$("form").offsetHeight+10+"px";
+  t.classList.add("on");clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("on"),3000);
+}
+addEventListener("hashchange",()=>$("toast").classList.remove("on"));
+$("form").onsubmit=e=>{
+  e.preventDefault();if(!ready)return;
+  const t=$("new").value.trim(),l=view&&lists[view];
+  if(l){
+    if(!t){toast("Zadej název položky");$("new").focus();return}
+    $("toast").classList.remove("on");
+    l.items.push({id:uid(),name:t,done:false});l.done=false;persist(view);
+    $("new").value="";render();$("new").focus();
+  }else{
+    const id=uid();
+    lists[id]={name:t||say("Nákup ","Poznámka ")+fmt(Date.now()),created:Date.now(),done:false,items:[],...(notes&&{note:true})};
+    persist(id);$("new").value="";location.hash="s-"+id;
+  }
+};
+function start(){ready=true;route()}
+function local(){
+  try{lists=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  start();
+}
+async function init(saved){
+  if(saved&&saved.draft)$("new").value=saved.draft;
+  let db=null,id=null;
+  try{
+    db=await window.claude?.use("db");
+    const user=await window.claude?.use("user");
+    id=user&&await user.id();
+  }catch(e){}
+  if(!db||!id)return local();
+  col=db.collection("data/users/"+id);
+  const timer=setTimeout(()=>{if(!ready)$("info").textContent="Načítání trvá déle než obvykle…"},10000);
+  col.onSnapshot(s=>{
+    clearTimeout(timer);
+    const next={};
+    s.docs.forEach(d=>{next[d.id]=JSON.parse(JSON.stringify(d.data()))});
+    for(const k in pending)if(pending[k]){if(lists[k])next[k]=lists[k];else delete next[k]}
+    lists=next;ready?render():start();
+  },()=>{$("status").textContent="Data se nepodařilo načíst. Zkuste stránku otevřít znovu."});
+}
+function setSize(v){
+  document.documentElement.style.fontSize=v+"%";
+  document.querySelectorAll("[data-size]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.size===v));
+}
+let size="100";try{size=localStorage.getItem("nakup-size")||size}catch(e){}
+setSize(size);
+document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{setSize(b.dataset.size);try{localStorage.setItem("nakup-size",b.dataset.size)}catch(e){}});
+document.querySelectorAll("#settings .body").forEach(body=>{
+  const b=el("button","done","Hotovo");b.type="button";
+  b.onclick=()=>{body.parentNode.open=false};
+  body.append(b);
+});
+$("gear").onclick=()=>{document.querySelectorAll("#settings details").forEach(d=>d.open=false);$("settings").showModal()};
+$("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox").showModal();$("helpbox").scrollTop=0};
+// Secret change history (10 taps on the help title).
+// Every update adds one line here, newest first, and raises "verze:" in the help.
+const HISTORY=[
+["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
+["1.27","24.12.2026","Kratší šipka na přepínacím tlačítku a upravené umístění šipky a textu."],
+["1.26","24.12.2026","Upraveno přepínací tlačítko: text zarovnaný dole s ostatními tlačítky."],
+["1.25","24.12.2026","Přidány Poznámky se stejnými funkcemi jako nákupní seznamy a přepínací tlačítko na hlavní stránce."],
+["1.24","24.12.2026","U syté bílé barvy je znovu vidět zaškrtávací políčko."],
+["1.23","24.12.2026","Po odškrtnutí všech položek nabídka ukončení nákupu s animací přesunu; v nastavení prohozená tlačítka levák/pravák."],
+["1.22","24.12.2026","Tlačítko + se řídí nastavením levák/pravák; upravena nápověda."],
+["1.21","24.12.2026","Nápověda: větší nadpis na střed, kapitoly oddělené jemnou linkou, autor a verze až na konci."],
+["1.20","24.12.2026","Přesouvaná položka víc vystupuje a drží se pod prstem, ostatní se plynule přesouvají."],
+["1.19","24.12.2026","Do nastavení přidán Zjednodušený režim (skryje datum a počty v košíku)."],
+["1.18","24.12.2026","Přidána tajná historie změn (10x ťuknutí na nadpis Nápověda)."],
+["1.17","24.12.2026","Upozornění „Zadej název položky“ při přidání prázdné položky."],
+["1.16","24.12.2026","Bílé popisky u sytých tmavých barev a tmavší pozadí pod nimi."],
+["1.15","23.12.2026","Volba sytých nebo tlumených barev v nastavení."],
+["1.14","23.12.2026","Horní a spodní lišta jsou průhlednější."],
+["1.13","23.12.2026","Obrazovka se při návratu zpět ztrácí do středu, ne k tlačítku vedle Archivu."],
+["1.12","23.12.2026","Přechodové animace obrazovek a oken."],
+["1.11","23.12.2026","Nové velikosti textu Nejmenší a Menší."],
+["1.10","23.12.2026","Větší mezera nad tlačítkem Hotovo v nastavení."],
+["1.09","23.12.2026","V nastavení se zobrazuje vždy jen jedno vybrané téma."],
+["1.08","23.12.2026","Nastavení rozděleno na rozklikávací témata."],
+["1.07","23.12.2026","Zrušeno omezení velikosti písma v zadávacích polích."],
+["1.06","23.12.2026","Nápis „Název nového seznamu“ zkrácen na „Nový seznam“."],
+["1.05","23.12.2026","Písmo v zadávacím poli upraveno, aby se nápis vešel."],
+["1.04","23.12.2026","Spodní lišta ve stejném skleněném vzhledu jako horní."],
+["1.03","23.12.2026","Limit názvu seznamu a položky zvýšen na 1500 znaků."],
+["1.02","23.12.2026","Tlačítko Zpět v nápovědě je stále vidět."],
+["1.01","23.12.2026","Do nápovědy přidáno číslo verze."],
+["před 1.01","22.–23.12.2026","Vznik aplikace: seznamy a položky, odškrtávání, přejmenování, přesouvání, archiv, nastavení vzhledu a ovládání, nápověda, animace."]
+];
+for(const [v,date,text] of HISTORY){
+  const e=el("div","hist");
+  e.append(el("b","",(v[0]==="p"?v[0].toUpperCase()+v.slice(1):"Verze "+v)+" · "+date),el("p","",text));
+  $("histlist").append(e);
+}
+let secret=0;
+const helpTitle=document.querySelector("#helpbox h3");
+helpTitle.onclick=()=>{if(++secret===10){secret=0;$("histbox").showModal();$("histbox").scrollTop=0}};
+$("help").addEventListener("click",()=>{secret=0});
+$("histclose").onclick=()=>$("histbox").close();
+$("helpclose").onclick=()=>$("helpbox").close();
+$("close").onclick=()=>$("settings").close();
+const COLORS={"Červená":"#d32f2f","Purpurová":"#9c27b0","Fialová":"#6d3fc0","Indigová":"#3949ab","Modrá":"#1769d2","Světle modrá":"#4fc3f7","Tyrkysová":"#00796b","Zelená":"#2e7d32","Světle zelená":"#8bc34a","Limetková":"#cddc39","Žlutá":"#fdd835","Oranžová":"#fb8c00","Hnědá":"#795548","Bílá":"#ffffff","Šedá":"#607078","Černá":"#212121"};
+const svg=(w,h,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${body}</svg>`)}")`;
+const BGS={
+  "Šrafování":()=>"repeating-linear-gradient(45deg,transparent 0 11px,color-mix(in srgb,var(--deco,var(--accent)) 9%,transparent) 11px 14px) fixed,repeating-linear-gradient(-45deg,transparent 0 23px,#ffffff14 23px 24px) fixed",
+  "Bez vzoru":()=>"none",
+  "Bublinky":c=>svg(180,180,[[30,35,22],[105,22,9],[145,80,28],[70,95,13],[28,140,16],[105,148,24],[168,165,7],[92,60,5]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="${n}" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-opacity=".3" stroke-width="1.5"/><circle cx="${x-n*.35}" cy="${y-n*.35}" r="${n*.2}" fill="#fff" fill-opacity=".45"/>`).join(""))+" fixed",
+  "Vlnky":c=>svg(80,32,`<path d="M0 16Q20 2 40 16T80 16" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="3"/>`)+" fixed",
+  "Lebky":c=>svg(130,130,[[33,33],[98,98]].map(([x,y])=>`<g transform="translate(${x} ${y})" opacity=".28"><path d="M-22 6L22 28M22 6L-22 28" stroke="${c}" stroke-width="5" stroke-linecap="round"/><g fill="${c}">${[[-22,6],[22,28],[22,6],[-22,28]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="4.5"/>`).join("")}<path fill-rule="evenodd" d="M0-24C11-24 18-16 18-7C18-1 15 3 10 5V12H-10V5C-15 3-18-1-18-7C-18-16-11-24 0-24ZM-7-11a4.5 4.5 0 1 0 .1 0ZM7-11a4.5 4.5 0 1 0 .1 0ZM0-1L-3 4H3Z"/></g></g>`).join(""))+" fixed",
+  "Medvídci":c=>svg(130,130,[[34,34],[99,99]].map(([x,y])=>`<g transform="translate(${x} ${y})" opacity=".3"><g fill="${c}"><circle cx="-16" cy="-17" r="9"/><circle cx="16" cy="-17" r="9"/><circle r="22"/></g><ellipse cy="8" rx="11" ry="9" fill="#fff"/><g fill="${c}"><circle cx="-8" cy="-6" r="3"/><circle cx="8" cy="-6" r="3"/><ellipse cy="4" rx="4.5" ry="3.2"/></g><path d="M0 6V11M-5 11Q0 15 5 11" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></g>`).join(""))+" fixed",
+  "Sport":c=>{
+    const at=(x,y,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})">${body}</g>`;
+    const pent=(x,y,n,r)=>`<path fill="${c}" d="M${[0,1,2,3,4].map(k=>{const a=(k*72+r)*Math.PI/180;return (x+n*Math.sin(a)).toFixed(1)+" "+(y-n*Math.cos(a)).toFixed(1)}).join("L")}Z"/>`;
+    const soccer=`<circle r="30"/>`+pent(0,0,11,0)+[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0-11V-21M0-21L-10-28M0-21L10-28"/>${pent(17.6,-24.3,5,36)}</g>`).join("");
+    const basket=`<circle r="29"/><path d="M-29 0H29M0-29V29M-20-21Q-2 0-20 21M20-21Q2 0 20 21"/>`+[[-11,-14],[-7,-19],[11,-14],[7,-19],[-11,14],[-7,19],[11,14],[7,19],[-22,-7],[22,7],[-22,7],[22,-7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="${c}"/>`).join("");
+    const racket=`<ellipse cy="-20" rx="21" ry="27"/><ellipse cy="-20" rx="17" ry="23"/><path stroke-width="1" d="M-12-36V-4M-6-42V2M0-43V3M6-42V2M12-36V-4M-12-36H12M-16-29H16M-17-22H17M-17-15H17M-15-8H15M-10-1H10"/><path d="M-14-1L-4 17V22M14-1L4 17V22M-7 9H7M-5 22H5V46H-5ZM-5 27L5 31M-5 34L5 38M-6 46H6"/>`+at(25,14,`<circle r="9"/><path d="M-7-6Q1 0-7 6M7-6Q-1 0 7 6"/>`);
+    const cup=`<path d="M-21-30H21M-19-30V-14C-19 8 19 8 19-14V-30M-19-24H-29C-30-9-22-4-15-4M19-24H29C30-9 22-4 15-4M-5 3L-3 16M5 3L3 16M-13 16H13V22H-13ZM-19 22H19V32H-19Z"/><path fill="${c}" d="M0-23L3-16L10-15L5-10L6-3L0-7L-6-3L-5-10L-10-15L-3-16Z"/><path d="M-9 27H9"/>`;
+    const bell=`<path d="M-15 0H15M-36-4H-31V4H-36ZM36-4H31V4H36Z"/><rect x="-31" y="-12" width="7" height="24" rx="3"/><rect x="-23" y="-18" width="8" height="36" rx="3"/><rect x="24" y="-12" width="7" height="24" rx="3"/><rect x="15" y="-18" width="8" height="36" rx="3"/><path d="M-7-3L-3 3M0-3L4 3M7-3L9 0"/>`;
+    const shoe=`<path d="M-32 8V-12Q-24-6-17-13L-10-15Q2 2 22 4Q34 6 33 15H-31ZM-32 15Q-32 21-26 21H27Q33 20 33 15M-8-11L-14-4M-2-6L-8 1M4-2L-1 5M-32 0Q-20 2-18 15M10 15Q14 6 24 5M-24 21V18M-14 21V18M-4 21V18M6 21V18M16 21V18"/>`;
+    return svg(280,280,`<g fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".34">${at(48,48,soccer)+at(188,52,racket,30)+at(68,142,cup)+at(210,145,basket,-15)+at(55,232,shoe,-8)+at(192,232,bell,-25)}</g>`)+" fixed";
+  },
+  "Mlha":c=>svg(400,800,["M0 0H260C230 70 300 120 190 170S60 150 0 250Z","M400 90C300 140 350 250 240 300S150 420 260 450S360 390 400 470Z","M0 330C90 300 190 370 130 450S180 580 80 620S20 600 0 650Z","M400 540C310 520 250 610 300 660S200 760 120 800H400Z","M0 160C130 200 80 300 210 340S400 260 400 330V400C280 420 300 520 190 520S90 420 0 470Z"].map(d=>`<path d="${d}" fill="${c}" fill-opacity=".16"/>`).join(""))+" center/cover fixed"
+};
+let bg="Šrafování",hex="#6d3fc0";
+function setBg(name){
+  bg=BGS[name]?name:"Šrafování";
+  document.documentElement.style.setProperty("--pattern",BGS[bg](hex));
+  document.querySelectorAll("#bgs button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===bg));
+}
+let tone="soft",colorName="Fialová";
+// richer version of a colour: more saturation, lightness pulled towards the middle
+function vivid(c){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
+  if(d<.12)return c;
+  const l=(hi+lo)/2,h=(hi===r?(g-b)/d+6:hi===g?(b-r)/d+2:(r-g)/d+4)%6*60;
+  const sat=Math.min(1,d/(1-Math.abs(2*l-1))*1.5),nl=l+(.5-l)*.4,a=sat*Math.min(nl,1-nl);
+  const f=n=>{const k=(n+h/30)%12;return Math.round(255*(nl-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,"0")};
+  return "#"+f(0)+f(8)+f(4);
+}
+function setTone(v){
+  tone=v==="vivid"?"vivid":"soft";
+  document.documentElement.classList.toggle("vivid",tone==="vivid");
+  document.querySelectorAll("[data-tone]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tone===tone));
+  document.querySelectorAll("#colors button").forEach(b=>{const c=tone==="vivid"?vivid(COLORS[b.title]):COLORS[b.title];b.style.background=c;b.style.setProperty("--c",c)});
+  setColor(colorName);
+}
+function setColor(name){
+  if(!COLORS[name])name="Fialová";
+  colorName=name;
+  const c=tone==="vivid"?vivid(COLORS[name]):COLORS[name],n=parseInt(c.slice(1),16);
+  const white=c==="#ffffff";
+  hex=white?"#8a909a":c;
+  document.documentElement.classList.toggle("white",white);
+  if(white)document.documentElement.style.setProperty("--deco",hex);else document.documentElement.style.removeProperty("--deco");
+  setBg(bg);
+  const light=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>140;
+  document.documentElement.classList.toggle("deep",tone==="vivid"&&!light);
+  const st=document.documentElement.style;
+  st.setProperty("--accent",c);
+  st.setProperty("--accent2",`color-mix(in srgb,${c} 75%,${light?"#fff":"#888"})`);
+  st.setProperty("--on",light?"#1b1b1b":"#fff");
+  document.querySelectorAll("#colors button").forEach(b=>b.setAttribute("aria-pressed",b.title===name));
+}
+for(const [name,c] of Object.entries(COLORS)){
+  const b=el("button");b.title=name;b.setAttribute("aria-label",name);b.style.background=c;b.style.setProperty("--c",c);
+  b.onclick=()=>{setColor(name);try{localStorage.setItem("nakup-color",name)}catch(e){}};
+  $("colors").append(b);
+}
+for(const name of Object.keys(BGS)){
+  const b=el("button","",name);
+  b.onclick=()=>{setBg(name);try{localStorage.setItem("nakup-bg",name)}catch(e){}};
+  $("bgs").append(b);
+}
+try{bg=localStorage.getItem("nakup-bg")||bg}catch(e){}
+let color;try{color=localStorage.getItem("nakup-color")}catch(e){}
+setColor(color);
+try{setTone(localStorage.getItem("nakup-tone"))}catch(e){setTone()}
+document.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{setTone(b.dataset.tone);try{localStorage.setItem("nakup-tone",b.dataset.tone)}catch(e){}});
+function setHand(v){
+  document.documentElement.classList.toggle("righty",v==="right");
+  document.querySelectorAll("[data-hand]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hand===v));
+}
+let hand="left";try{hand=localStorage.getItem("nakup-hand")||hand}catch(e){}
+setHand(hand);
+document.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{setHand(b.dataset.hand);try{localStorage.setItem("nakup-hand",b.dataset.hand)}catch(e){}});
+let simple=false;try{simple=localStorage.getItem("nakup-simple")==="on"}catch(e){}
+function setSimple(v){
+  simple=v;document.documentElement.classList.toggle("simple",v);
+  document.querySelectorAll("[data-simple]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.simple==="on")===v));
+  render();
+}
+setSimple(simple);
+document.querySelectorAll("[data-simple]").forEach(b=>b.onclick=()=>{setSimple(b.dataset.simple==="on");try{localStorage.setItem("nakup-simple",b.dataset.simple)}catch(e){}});
+window.claude?.hot?.snapshot(()=>({draft:$("new").value}));
+window.claude?.hot?.ready?window.claude.hot.ready(init):init(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
