@@ -257,6 +257,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <dialog id="finish"><h3 id="finishq">Přesunout nákup mezi ukončené?</h3>
 <button id="finyes">Ano</button>
 <button id="finno">Ne</button></dialog>
+<dialog id="quit"><h3>Ukončit aplikaci?</h3>
+<button id="quityes">Ano</button>
+<button id="quitno">Ne</button></dialog>
 <dialog id="rename"><form method="dialog" id="renform"><h3>Přejmenovat</h3>
 <input type="text" id="renval" maxlength="1500" autocomplete="off" aria-label="Nový název">
 <button value="ok" id="renok">Uložit</button>
@@ -702,13 +705,15 @@ $("form").onsubmit=e=>{
 // phone's Back button (Android app only): one level up, leave the app only from the main screen
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
-  const open=["finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else open.close();
   }else if(depth(location.hash))$("back").onclick();
-  else phone.exitApp();
+  else $("quit").showModal();
 });
+$("quityes").onclick=()=>phone?.exitApp();
+$("quitno").onclick=()=>$("quit").close();
 function start(){ready=true;route()}
 function local(){
   try{lists=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -750,7 +755,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
-["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; aplikaci ukončí jen z hlavní stránky."],
+["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; z hlavní stránky se zeptá, zda aplikaci ukončit."],
 ["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
 ["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
 ["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
