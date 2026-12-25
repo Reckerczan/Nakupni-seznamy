@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.31<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.32<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -668,8 +668,11 @@ function route(){
 }
 addEventListener("hashchange",route);
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+24+"px")).observe(document.querySelector("header"));
-$("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();if(t&&renameDone)renameDone(t);renameDone=null;$("rename").close()};
+$("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
+  if(!t){toast(view?"Zadej název položky":say("Zadej název seznamu","Zadej název poznámky"));$("renval").focus();return}
+  $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
+$("rename").addEventListener("close",()=>{$("toast").classList.remove("on");document.body.append($("toast"))});
 $("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id)};
 $("finno").onclick=()=>{finishId=null;$("finish").close()};
 $("mode").onclick=()=>{
@@ -683,6 +686,8 @@ $("back").onclick=()=>{location.hash=location.hash.startsWith("#a-")&&lists[view
 let toastTimer;
 function toast(text){
   const t=$("toast");t.textContent=text;
+  // an open window covers the page, so the notice has to sit inside it
+  ($("rename").open?$("rename"):document.body).append(t);
   t.style.bottom=$("form").offsetHeight+10+"px";
   t.classList.add("on");clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("on"),3000);
@@ -755,6 +760,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.32","25.12.2026","Při přejmenování nejde uložit prázdný název, zobrazí se upozornění."],
 ["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; z hlavní stránky se zeptá, zda aplikaci ukončit."],
 ["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
 ["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
