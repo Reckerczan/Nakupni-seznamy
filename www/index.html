@@ -271,7 +271,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
 <h4>🧺 Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
-<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek se aplikace zeptá, zda má nákup ukončit.</p>
+<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek (nebo po archivaci poslední nezaškrtnuté) se aplikace zeptá, zda má nákup ukončit.</p>
 <h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
 <h4>↕️ Změna pořadí</h4><p>Podržte prst na názvu, až se řádek zvýrazní, a přetáhněte ho.</p>
 <h4>× Archivace</h4><p>Křížek přesune seznam nebo položku do archivu, nic se hned nemaže.</p>
@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.33<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.34<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -387,7 +387,7 @@ function render(){
     $("bar").firstChild.style.width=(items.length?n/items.length*100:0)+"%";
     const make=i=>{const li=row(i.id,i.done,i.name,null,
       v=>{moveRow(i.id,()=>{i.done=v;persist(view)});if(v)askFinish(view)},null,
-      ()=>{i.archived=Date.now();persist(view);render()},
+      ()=>{i.archived=Date.now();persist(view);render();if(!i.done)askFinish(view)},
       t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
     section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?"));
     section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo"));
@@ -760,6 +760,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.34","25.12.2026","Nabídka přesunu mezi hotové i po archivaci poslední neodškrtnuté položky."],
 ["1.33","25.12.2026","Nové výchozí nastavení (pro praváky, bez vzoru, modrá, zjednodušený režim) a nová ikona aplikace."],
 ["1.32","25.12.2026","Při přejmenování nejde uložit prázdný název, zobrazí se upozornění."],
 ["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; z hlavní stránky se zeptá, zda aplikaci ukončit."],
