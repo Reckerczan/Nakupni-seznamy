@@ -189,6 +189,8 @@ header h1,header p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-
 .deep header h1,.deep header p,.deep h2,.deep .empty{color:#fff;opacity:1;text-shadow:0 1px 3px #0009}
 .vivid.deep header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 72%,transparent),color-mix(in srgb,var(--accent) 88%,transparent))}
 .deep .bar i{background:#fff}
+/* a row sliding sideways must not widen the page and shift the bottom bar */
+html,body,main{overflow-x:clip}
 /* short notice just above the entry bar */
 #toast{position:fixed;left:50%;bottom:100px;z-index:6;width:max-content;max-width:90vw;text-align:center;background:var(--ink);color:var(--card);padding:12px 20px;border-radius:99px;font-weight:600;box-shadow:0 8px 22px #0005;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,16px) scale(.9);transition:opacity .25s,transform .25s,visibility .25s}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -276,7 +278,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.28<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.29<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -741,6 +743,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
 ["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
 ["1.27","24.12.2026","Kratší šipka na přepínacím tlačítku a upravené umístění šipky a textu."],
 ["1.26","24.12.2026","Upraveno přepínací tlačítko: text zarovnaný dole s ostatními tlačítky."],
