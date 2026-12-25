@@ -276,7 +276,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.30<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.31<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -699,6 +699,16 @@ $("form").onsubmit=e=>{
     persist(id);$("new").value="";location.hash="s-"+id;
   }
 };
+// phone's Back button (Android app only): one level up, leave the app only from the main screen
+const phone=window.Capacitor?.Plugins?.App;
+phone?.addListener("backButton",()=>{
+  const open=["finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  if(open){
+    const topic=open.querySelector("details[open]");
+    if(topic)topic.open=false;else open.close();
+  }else if(depth(location.hash))$("back").onclick();
+  else phone.exitApp();
+});
 function start(){ready=true;route()}
 function local(){
   try{lists=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -740,6 +750,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; aplikaci ukončí jen z hlavní stránky."],
 ["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
 ["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
 ["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
