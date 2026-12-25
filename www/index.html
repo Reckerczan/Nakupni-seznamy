@@ -216,8 +216,6 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 .top #mode{justify-content:flex-start;padding-top:0;padding-bottom:8px;line-height:1.05}
 .top #mode{position:relative}
 .top #mode svg{position:absolute;top:3px;left:50%;transform:translateX(-50%)}
-/* three-line label sits lower to leave room for the arrow */
-.top #mode.long{padding-bottom:3px}
 /* the label sits on the bottom, level with the labels of the other buttons */
 .top #mode span{margin-top:auto}
 .top #mode:active{transform:translateY(2px);box-shadow:none}
@@ -278,7 +276,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.29<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.30<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -370,8 +368,7 @@ function render(){
   const root=$("content");root.textContent="";
   const l=view&&lists[view]&&!lists[view].archived?lists[view]:null;
   if(l)notes=!!l.note;
-  $("mode").classList.toggle("long",notes);
-  $("mode").lastChild.textContent=say("Jdi na poznámky","Jdi na nákupní seznamy");
+  $("mode").lastChild.textContent=say("Jdi na poznámky","Jdi na seznamy");
   const arch=location.hash==="#archive"||(location.hash.startsWith("#a-")&&!!l);
   document.body.classList.toggle("compact",!!l&&!arch);
   $("form").hidden=arch;$("arch").hidden=arch;
@@ -743,6 +740,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
 ["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
 ["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
 ["1.27","24.12.2026","Kratší šipka na přepínacím tlačítku a upravené umístění šipky a textu."],
