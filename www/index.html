@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.34<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.35<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -699,7 +699,7 @@ $("form").onsubmit=e=>{
   if(l){
     if(!t){toast("Zadej název položky");$("new").focus();return}
     $("toast").classList.remove("on");
-    l.items.push({id:uid(),name:t,done:false});l.done=false;persist(view);
+    l.items.unshift({id:uid(),name:t,done:false});l.done=false;persist(view);
     $("new").value="";render();$("new").focus();
   }else{
     const id=uid();
@@ -760,6 +760,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.35","25.12.2026","Nová položka se řadí na začátek."],
 ["1.34","25.12.2026","Nabídka přesunu mezi hotové i po archivaci poslední neodškrtnuté položky."],
 ["1.33","25.12.2026","Nové výchozí nastavení (pro praváky, bez vzoru, modrá, zjednodušený režim) a nová ikona aplikace."],
 ["1.32","25.12.2026","Při přejmenování nejde uložit prázdný název, zobrazí se upozornění."],
