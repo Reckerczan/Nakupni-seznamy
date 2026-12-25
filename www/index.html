@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.32<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.33<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -760,6 +760,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.33","25.12.2026","Nové výchozí nastavení (pro praváky, bez vzoru, modrá, zjednodušený režim) a nová ikona aplikace."],
 ["1.32","25.12.2026","Při přejmenování nejde uložit prázdný název, zobrazí se upozornění."],
 ["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; z hlavní stránky se zeptá, zda aplikaci ukončit."],
 ["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
@@ -828,13 +829,13 @@ const BGS={
   },
   "Mlha":c=>svg(400,800,["M0 0H260C230 70 300 120 190 170S60 150 0 250Z","M400 90C300 140 350 250 240 300S150 420 260 450S360 390 400 470Z","M0 330C90 300 190 370 130 450S180 580 80 620S20 600 0 650Z","M400 540C310 520 250 610 300 660S200 760 120 800H400Z","M0 160C130 200 80 300 210 340S400 260 400 330V400C280 420 300 520 190 520S90 420 0 470Z"].map(d=>`<path d="${d}" fill="${c}" fill-opacity=".16"/>`).join(""))+" center/cover fixed"
 };
-let bg="Šrafování",hex="#6d3fc0";
+let bg="Bez vzoru",hex="#1769d2";
 function setBg(name){
   bg=BGS[name]?name:"Šrafování";
   document.documentElement.style.setProperty("--pattern",BGS[bg](hex));
   document.querySelectorAll("#bgs button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===bg));
 }
-let tone="soft",colorName="Fialová";
+let tone="soft",colorName="Modrá";
 // richer version of a colour: more saturation, lightness pulled towards the middle
 function vivid(c){
   const [r,g,b]=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;
@@ -852,7 +853,7 @@ function setTone(v){
   setColor(colorName);
 }
 function setColor(name){
-  if(!COLORS[name])name="Fialová";
+  if(!COLORS[name])name="Modrá";
   colorName=name;
   const c=tone==="vivid"?vivid(COLORS[name]):COLORS[name],n=parseInt(c.slice(1),16);
   const white=c==="#ffffff";
@@ -887,10 +888,10 @@ function setHand(v){
   document.documentElement.classList.toggle("righty",v==="right");
   document.querySelectorAll("[data-hand]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hand===v));
 }
-let hand="left";try{hand=localStorage.getItem("nakup-hand")||hand}catch(e){}
+let hand="right";try{hand=localStorage.getItem("nakup-hand")||hand}catch(e){}
 setHand(hand);
 document.querySelectorAll("[data-hand]").forEach(b=>b.onclick=()=>{setHand(b.dataset.hand);try{localStorage.setItem("nakup-hand",b.dataset.hand)}catch(e){}});
-let simple=false;try{simple=localStorage.getItem("nakup-simple")==="on"}catch(e){}
+let simple=true;try{simple=localStorage.getItem("nakup-simple")!=="off"}catch(e){}
 function setSimple(v){
   simple=v;document.documentElement.classList.toggle("simple",v);
   document.querySelectorAll("[data-simple]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.simple==="on")===v));
