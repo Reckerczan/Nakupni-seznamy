@@ -271,7 +271,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
 <h4>🧺 Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
-<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek (nebo po archivaci poslední nezaškrtnuté) se aplikace zeptá, zda má nákup ukončit.</p>
+<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek (nebo po archivaci poslední nezaškrtnuté) se aplikace zeptá, zda má nákup ukončit. Když v ukončeném nákupu zrušíte zaškrtnutí nebo z archivu obnovíte nezaškrtnutou položku, nabídne jeho vrácení mezi otevřené.</p>
 <h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
 <h4>↕️ Změna pořadí</h4><p>Podržte prst na názvu, až se řádek zvýrazní, a přetáhněte ho.</p>
 <h4>× Archivace</h4><p>Křížek přesune seznam nebo položku do archivu, nic se hned nemaže.</p>
@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.36<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.37<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -345,7 +345,7 @@ function renderArchive(root){
     $("title").textContent="🗄️ Archiv položek";
     $("info").textContent=x.name+" · smazání v archivu je nevratné.";
     for(const i of x.items.filter(i=>i.archived))rows.push(archRow(i.id,i.name,"Archivovaná položka",
-      ()=>{delete i.archived;persist(view);location.hash="s-"+view},
+      ()=>{delete i.archived;persist(view);location.hash="s-"+view;if(!i.done)askFinish(view,true)},
       ()=>{x.items=x.items.filter(y=>y!==i);persist(view);render()}));
   }else{
     $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv poznámek");
@@ -386,7 +386,7 @@ function render(){
     $("info").textContent=fmt(l.created,l.done)+say(" · v\u00a0košíku "," · hotovo ")+n+" z "+items.length;
     $("bar").firstChild.style.width=(items.length?n/items.length*100:0)+"%";
     const make=i=>{const li=row(i.id,i.done,i.name,null,
-      v=>{moveRow(i.id,()=>{i.done=v;persist(view)});if(v)askFinish(view)},null,
+      v=>{moveRow(i.id,()=>{i.done=v;persist(view)});askFinish(view,!v)},null,
       ()=>{i.archived=Date.now();persist(view);render();if(!i.done)askFinish(view)},
       t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
     section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?"));
@@ -413,19 +413,27 @@ function render(){
 // offer to finish the shopping once every item is in the basket
 let finishId=null,finishTimer;
 const allDone=id=>{const x=lists[id];if(!x||x.done||x.archived)return false;const its=x.items.filter(i=>!i.archived);return its.length>0&&its.every(i=>i.done)};
-function askFinish(id){
+// a finished list with something unchecked again can go back among the open ones
+const hasOpen=id=>{const x=lists[id];return !!x&&x.done&&!x.archived&&x.items.some(i=>!i.archived&&!i.done)};
+let finishTo=true;
+function askFinish(id,reopen){
   clearTimeout(finishTimer);
-  finishTimer=setTimeout(()=>{if(view===id&&location.hash==="#s-"+id&&allDone(id)){finishId=id;$("finishq").textContent=say("Přesunout nákup mezi ukončené?","Přesunout poznámku mezi hotové?");$("finish").showModal()}},750);
+  finishTimer=setTimeout(()=>{
+    if(view!==id||location.hash!=="#s-"+id||!(reopen?hasOpen(id):allDone(id)))return;
+    finishId=id;finishTo=!reopen;
+    $("finishq").textContent=reopen?say("Přesunout nákup mezi čekající?","Přesunout poznámku mezi aktivní?"):say("Přesunout nákup mezi ukončené?","Přesunout poznámku mezi hotové?");
+    $("finish").showModal();
+  },750);
 }
 // go to the overview first, then slide the list down to the finished ones in sight of the user
-function finishShopping(id){
+function finishShopping(id,done){
   setTimeout(()=>{
     location.hash="home";
     setTimeout(()=>{
       const x=lists[id],find=()=>document.querySelector(`#content li[data-id="${id}"]`);
       if(!x||view)return;
       find()?.scrollIntoView({block:"center"});
-      moveRow(id,()=>{x.done=true;persist(id)});
+      moveRow(id,()=>{x.done=done;persist(id)});
       setTimeout(()=>find()?.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"}),700);
     },750);
   },320);
@@ -673,7 +681,7 @@ $("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
   $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
 $("rename").addEventListener("close",()=>{$("toast").classList.remove("on");document.body.append($("toast"))});
-$("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id)};
+$("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id,finishTo)};
 $("finno").onclick=()=>{finishId=null;$("finish").close()};
 $("mode").onclick=()=>{
   if(!ready||moving)return;
@@ -760,6 +768,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá položka."],
 ["1.36","25.12.2026","Realističtější fotbalový míč na pozadí Sport."],
 ["1.35","25.12.2026","Nová položka se řadí na začátek."],
 ["1.34","25.12.2026","Nabídka přesunu mezi hotové i po archivaci poslední neodškrtnuté položky."],
