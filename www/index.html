@@ -270,6 +270,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <details name="set"><summary>🔄 Aktualizace</summary><div class="body">
 <button id="updcheck">Zkontrolovat aktualizace</button>
 <p id="updmsg" role="status" style="width:100%"></p>
+<p style="width:100%">Upozorňovat na nové verze:</p>
+<button data-notify="on">Zapnuto</button>
+<button data-notify="off">Vypnuto</button>
 </div></details>
 <button id="close">Hotovo</button></dialog>
 <dialog id="impbox"><h3>Import zálohy</h3><p id="impinfo"></p>
@@ -293,7 +296,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <button id="updyes">Stáhnout</button>
 <button id="updno">Později</button>
 <button id="updnever">Příště nezobrazovat</button></dialog>
-<dialog id="noupd"><h3>Upozornění vypnuto</h3><p>Aplikaci můžete kdykoli aktualizovat ručně: Nastavení → 🔄 Aktualizace.</p>
+<dialog id="noupd"><h3>Upozornění vypnuto</h3><p>Aplikaci můžete kdykoli aktualizovat ručně: Nastavení → 🔄 Aktualizace. Tamtéž jde upozornění znovu zapnout.</p>
 <button id="noupdok">Rozumím</button></dialog>
 <dialog id="rename"><form method="dialog" id="renform"><h3>Přejmenovat</h3>
 <textarea id="renval" rows="1" maxlength="1500" autocomplete="off" enterkeyhint="done" aria-label="Nový název"></textarea>
@@ -314,9 +317,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
-<h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace.</p>
+<h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.46<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.47<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -814,6 +817,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.47","26.12.2026","Přepínač upozornění na nové verze v Nastavení."],
 ["1.46","26.12.2026","Upozornění na aktualizaci lze vypnout. Ruční kontrola aktualizací v Nastavení."],
 ["1.45","26.12.2026","Po aktualizaci se zobrazí okno se seznamem změn."],
 ["1.44","26.12.2026","Upozornění na novou verzi aplikace."],
@@ -1120,7 +1124,14 @@ $("updcheck").onclick=async()=>{
   $("updcheck").disabled=false;
 };
 $("gear").addEventListener("click",()=>{$("updmsg").textContent=""});
-$("updnever").onclick=()=>{try{localStorage.setItem("nakup-noupdate","1")}catch(e){}$("update").close();$("noupd").showModal()};
+function setNotify(on){
+  try{on?localStorage.removeItem("nakup-noupdate"):localStorage.setItem("nakup-noupdate","1")}catch(e){}
+  document.querySelectorAll("[data-notify]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.notify==="on")===on));
+}
+let notify=true;try{notify=!localStorage.getItem("nakup-noupdate")}catch(e){}
+setNotify(notify);
+document.querySelectorAll("[data-notify]").forEach(b=>b.onclick=()=>setNotify(b.dataset.notify==="on"));
+$("updnever").onclick=()=>{setNotify(false);$("update").close();$("noupd").showModal()};
 $("noupdok").onclick=()=>$("noupd").close();
 // an address outside the app opens in the phone's browser
 $("updyes").onclick=()=>{$("update").close();location.href=`https://github.com/${REPO}/releases/latest/download/nakupni-seznamy.apk`};
