@@ -360,7 +360,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.53<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.54<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -882,6 +882,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.54","26.12.2026","Civic jízda: rychlost až 200 km/h a po 2000 m víc překážek.","Drobná vylepšení."],
 ["1.53","26.12.2026","Skryté hry: Civic jízda.","Drobná vylepšení."],
 ["1.52","26.12.2026","Nová pozadí: Nuly a jedničky a Srdíčka."],
 ["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
@@ -1555,21 +1556,22 @@ const at=(wx,z)=>({s:F/z,x:W/2+(wx+bend(z)-x*.6)*F/z,y:HOR+CAM_H*F/z});
 
 function addRow(z){
   const free=Math.floor(Math.random()*3)-1,others=[-1,0,1].filter(l=>l!==free);
-  const count=Math.random()<Math.min(.75,.3+dist/2500)?2:1;
+  const count=Math.random()<(dist>2000?.85:Math.min(.75,.3+dist/2500))?2:1;
   if(Math.random()<.5)others.reverse();
   const color=["#e0a100","#8b93a7","#2f8f6b","#7a4fb5"];
   others.slice(0,count).forEach(l=>things.push({lane:l,z,type:["cone","barrier","truck"][Math.floor(Math.random()*3)],color:color[Math.floor(Math.random()*4)]}));
 }
 function update(dt){
-  speed=Math.min(40,speed+.35*dt);const step=speed*dt;dist+=step;
+  // from 50 km/h to 200 km/h in about 74 seconds
+  speed=Math.min(200/3.6,speed+.56*dt);const step=speed*dt;dist+=step;
   const goal=lane*LANE,move=Math.max(-11*dt,Math.min(11*dt,goal-x));x+=move;
   tilt+=((goal-x)*.045-tilt)*Math.min(1,dt*12);
   curveLeft-=dt;if(curveLeft<0){curveLeft=3+Math.random()*4;curveGoal=Math.random()<.3?0:(Math.random()*2-1)}
   curve+=(curveGoal-curve)*Math.min(1,dt*.8);
   things.forEach(t=>t.z-=step);
   nextRow-=step;
-  if(nextRow<=0){addRow(FAR);nextRow=Math.max(20,speed*1.15)+Math.random()*8}
-  if(things.some(t=>Math.abs(t.z-CAR_Z)<1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
+  if(nextRow<=0){addRow(FAR);const hard=dist>2000;nextRow=Math.max(20,speed*(hard?.85:1.15))+Math.random()*(hard?4:8)}
+  if(things.some(t=>t.z<CAR_Z+1.1&&t.z+step>CAR_Z-1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
   things=things.filter(t=>t.z>2.4);
 }
 function crash(){
