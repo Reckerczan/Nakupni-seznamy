@@ -230,6 +230,20 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 #lock{width:min(340px,90vw);text-align:center}
 html.locked body>*:not(#lock){visibility:hidden}
 #mode>span{white-space:pre-line}
+/* ---- hidden game ---- */
+#game{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#10131c;color:#fff}
+#g-road{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+#g-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#0008}
+#g-panel[hidden],#g-pick[hidden],#g-choose[hidden]{display:none}
+#game .box{width:min(360px,100%);max-height:100%;overflow:auto;background:#1b2030;border-radius:22px;padding:18px;text-align:center}
+#game h1{margin:0 0 4px;font-size:1.4rem}#game p{margin:8px 0;color:#c9cfe0}#game small{color:#9aa3bb;display:block}
+#game .cars{display:flex;gap:10px;margin:12px 0}
+#game .cars button{flex:1;margin:0;background:#262d42;border:3px solid transparent;border-radius:14px;color:#fff;padding:8px 4px}
+#game .cars button[aria-pressed=true]{border-color:#ffd23f}
+#game .cars canvas{width:100%;display:block}
+#game .go,#game .other{width:100%;margin:6px 0 0;padding:13px;border:0;border-radius:14px;color:#fff;background:#323a52}
+#game .go{background:#2e9e4f;font-weight:700;font-size:1.1rem}
+#g-exit{position:absolute;right:12px;top:12px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:#000a;color:#fff;font-size:1.2rem;z-index:2}
 </style>
 </head>
 <body>
@@ -346,9 +360,24 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.52<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.53<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
-<dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
+<dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
+<div id="g-panel"><div class="box">
+  <h1 id="g-title">Civic jízda</h1>
+  <p id="g-info">Vyhýbejte se překážkám. Ťukněte vlevo nebo vpravo a auto přejede o pruh.</p>
+  <div id="g-pick">
+    <div class="cars">
+      <button data-car="eg" aria-pressed="true"><canvas width="480" height="360"></canvas>Civic 5. generace</button>
+      <button data-car="fl" aria-pressed="false"><canvas width="480" height="360"></canvas>Civic 11. generace</button>
+    </div>
+    <small>Liší se jen vzhledem, jezdí stejně.</small>
+  </div>
+  <button class="go" id="g-start">Start</button>
+  <button class="other" id="g-choose" hidden>Vybrat auto</button>
+</div></div>
+<button id="g-exit" aria-label="Zavřít hru">✕</button></dialog>
+<dialog id="histbox"><h3>Historie změn</h3><button id="games">🎮 Skryté hry</button><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
 <main><p id="status" role="status"></p><div id="content"></div></main>
 <div id="toast" role="alert"></div>
@@ -803,7 +832,7 @@ $("form").onsubmit=e=>{
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
   if($("lock").open)return phone.exitApp();
-  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","game","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else open.close();
@@ -853,6 +882,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.53","26.12.2026","Skryté hry: Civic jízda.","Drobná vylepšení."],
 ["1.52","26.12.2026","Nová pozadí: Nuly a jedničky a Srdíčka."],
 ["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
 ["1.50","26.12.2026","Poznámky se přejmenovaly na Úkoly."],
@@ -917,6 +947,7 @@ const helpTitle=document.querySelector("#helpbox h3");
 helpTitle.onclick=()=>{if(++secret===10){secret=0;$("histbox").showModal();$("histbox").scrollTop=0}};
 $("help").addEventListener("click",()=>{secret=0});
 $("histclose").onclick=()=>$("histbox").close();
+$("games").onclick=()=>openGame();
 $("helpclose").onclick=()=>$("helpbox").close();
 $("close").onclick=()=>$("settings").close();
 const COLORS={"Červená":"#d32f2f","Purpurová":"#9c27b0","Fialová":"#6d3fc0","Indigová":"#3949ab","Modrá":"#1769d2","Světle modrá":"#4fc3f7","Tyrkysová":"#00796b","Zelená":"#2e7d32","Světle zelená":"#8bc34a","Limetková":"#cddc39","Žlutá":"#fdd835","Oranžová":"#fb8c00","Hnědá":"#795548","Bílá":"#ffffff","Šedá":"#607078","Černá":"#212121"};
@@ -1371,12 +1402,255 @@ function showNews(){
   $("newslist").replaceChildren(...list.map(h=>{
     const p=document.createElement("p"),b=document.createElement("b");
     p.style.margin="10px 0";b.textContent="Verze "+h[0];
-    p.append(b,document.createElement("br"),h[2]);return p;
+    p.append(b,document.createElement("br"),h[3]||h[2]);// h[3]: what to show here for a secret changereturn p;
   }));
   $("news").showModal();document.activeElement?.blur();
 }
 $("newsok").onclick=()=>$("news").close();
 showNews();
+/* ---- hidden game: Civic jízda ---- */
+(()=>{
+const $=id=>document.getElementById("g-"+id);
+const box=document.getElementById("game");
+let raf=0;
+const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let car=load("nakup-civic-car","eg"),best=+load("nakup-civic-best",0);
+
+/* ---- drawing helpers ---- */
+function shape(c,color,pts){c.fillStyle=color;c.beginPath();pts.forEach((p,i)=>p.length===4?c.quadraticCurveTo(...p):i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()}
+function rect(c,color,x,y,w,h,r=0){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+const both=f=>[1,-1].forEach(f);
+
+/* ---- the two cars seen from behind; 200 units wide, standing on y=0 ---- */
+function paint(c,y0,y1,stops){const g=c.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
+function line(c,color,w,pts){c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>p.length===4?c.quadraticCurveTo(...p):i?c.lineTo(...p):c.moveTo(...p));c.stroke()}
+function oval(c,color,x,y,rx,ry){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
+function wheel(c,x){
+  rect(c,paint(c,-46,0,["#2a2c33","#0d0e12","#050507"]),x-18,-46,36,46,9);
+  for(let i=-12;i<=12;i+=6)line(c,"#3a3d46",1.4,[[x+i,-11],[x+i,-2]]);
+}
+function fill(c,color,d){c.fillStyle=color;c.fill(new Path2D(d))}
+function stroke(c,color,w,d){c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.lineJoin="round";c.stroke(new Path2D(d))}
+// maker's name in ordinary letters
+function maker(c,y){
+  c.fillStyle="#eef1f8";c.font="bold 9.5px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";
+  c.shadowColor="#000a";c.shadowBlur=2;c.fillText("H O N D A",0,y);c.shadowBlur=0;
+}
+function plate(c,y,text){
+  rect(c,"#0007",-33,y-2,66,22,4);rect(c,paint(c,y,y+18,["#ffffff","#dfe3ea"]),-31,y,62,18,2.5);
+  rect(c,"#1e46b4",-31,y,8,18,2);
+  c.fillStyle="#14161d";c.font="bold 12px 'Arial Narrow',system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(text,4,y+9.5,48);
+}
+function glass(c,d,y0,y1){
+  c.save();const p=new Path2D(d);c.fillStyle=paint(c,y0,y1,["#5d7390","#1b2636","#0c1119"]);c.fill(p);c.clip(p);
+  // head rests behind the window and two slanted reflections
+  both(s=>{oval(c,"#05070bbb",s*29,y1-11,11,10);rect(c,"#05070bbb",s*29-18,y1-7,36,14,6)});
+  shape(c,"#ffffff24",[[-72,y1],[-34,y0],[-12,y0],[-50,y1]]);shape(c,"#ffffff12",[[-40,y1],[-2,y0],[7,y0],[-31,y1]]);
+  c.restore();
+}
+function drawCar(c,type){
+  const shade=c.createRadialGradient(0,-3,10,0,-3,120);shade.addColorStop(0,"#000b");shade.addColorStop(1,"#0000");
+  c.save();c.scale(1,.2);oval(c,shade,0,-15,124,75);c.restore();
+  if(type==="eg"){// 1991-95 three door hatchback, proportions taken from a photo of the real car
+    // tyres lean in at the top and stick out under the bumper
+    both(s=>{fill(c,paint(c,-44,0,["#23252b","#101115","#050507"]),`M${s*98} -44Q${s*105} -30 ${s*105} -8Q${s*105} 0 ${s*97} 0L${s*76} 0Q${s*71} -2 ${s*72} -12L${s*76} -44Z`);for(const x of[79,86,93])stroke(c,"#33363f",1.3,`M${s*x} -12L${s*(x+1)} -2`)});
+    rect(c,"#0a0a0d",-72,-26,144,13,4);
+    // upper body: rounded roof, pillars widening down to the hips
+    fill(c,paint(c,-139,-55,["#f4565a","#e2303a","#cf222c"]),"M-99 -55L-97 -70Q-93 -86 -85 -95L-66 -125Q-59 -137 -40 -138Q0 -140 40 -138Q59 -137 66 -125L85 -95Q93 -86 97 -70L99 -55Z");
+    stroke(c,"#ffffff66",1.4,"M-82 -95L-65 -124Q-58 -135 -40 -136M82 -95L65 -124Q58 -135 40 -136");
+    // the big rear window in its black frame, with the dark spoiler along the top
+    fill(c,"#0b0c10","M-81 -93L-62 -124Q-55 -133 -42 -134Q0 -137 42 -134Q55 -133 62 -124L81 -93Q78 -91 72 -91L-72 -91Q-78 -91 -81 -93Z");
+    glass(c,"M-77 -95L-61 -119Q-55 -124 -44 -124Q0 -126 44 -124Q55 -124 61 -119L77 -95Q75 -93 70 -93L-70 -93Q-75 -93 -77 -95Z",-126,-93);
+    fill(c,"#111216","M-63 -125Q-55 -137 -40 -137Q0 -140 40 -137Q55 -137 63 -125Q30 -123 0 -123Q-30 -123 -63 -125Z");
+    c.textAlign="center";c.textBaseline="middle";
+    // wiper with its pivot just right of the middle
+    stroke(c,"#050507",2.4,"M-40 -105L-4 -104");stroke(c,"#050507",1.8,"M-24 -102.5L-1 -101");stroke(c,"#8e939e",.8,"M-14 -106L-3 -105");oval(c,"#15161b",0,-101,3.2,2.8);oval(c,"#15161b",-15,-97,1.6,2.6);
+    // tailgate seam
+    stroke(c,"#7c0d14",1.2,"M-71 -91L-72 -65Q-71 -58 -63 -57Q0 -55 63 -57Q71 -58 72 -65L71 -91");
+    // lamps: outer unit amber over red, inner unit red with a smoked clear window
+    both(s=>{
+      fill(c,"#4a060b",`M${s*73} -84L${s*91} -84Q${s*95} -83 ${s*96} -76L${s*97} -67Q${s*96} -64 ${s*92} -64L${s*73} -64Z`);
+      fill(c,paint(c,-83,-75,["#ffc766","#e07a10"]),`M${s*74} -83L${s*90} -83Q${s*93} -82 ${s*94} -75L${s*74} -75Z`);
+      fill(c,paint(c,-75,-65,["#d91a1a","#8a0a0c"]),`M${s*74} -74.5L${s*94.5} -74.5L${s*95.5} -67Q${s*95} -65 ${s*92} -65L${s*74} -65Z`);
+      fill(c,"#4a060b",`M${s*46} -76Q${s*46} -83 ${s*54} -83L${s*71} -83L${s*71} -64L${s*52} -64Q${s*45} -66 ${s*46} -76Z`);
+      fill(c,paint(c,-82,-65,["#d5232a","#8a0a10"]),`M${s*47} -76Q${s*47} -82 ${s*54} -82L${s*70} -82L${s*70} -65L${s*53} -65Q${s*47} -67 ${s*47} -76Z`);
+      rect(c,paint(c,-80,-74,["#dfe3ea","#8c8f9a"]),s*59-9,-80,18,7,3.5);
+      stroke(c,"#ffffff80",.8,`M${s<0?-89:78} -81h11M${s<0?-66:52} -71h14`);
+    });
+    oval(c,"#d8dbe2",40,-80,1.8,1.8);oval(c,"#4a4d57",40,-80,.8,.8);
+    // recess and registration plate between the lamps
+    rect(c,"#8f111966",-37,-83,74,21,3);rect(c,paint(c,-80,-66,["#ffffff","#dde1e8"]),-32,-79.5,64,13.5,1.5);
+    rect(c,"#1e46b4",-32,-79.5,7,13.5,1);c.fillStyle="#fff";c.font="bold 3.6px system-ui,sans-serif";c.fillText("CZ",-28.5,-69);
+    c.fillStyle="#14161d";c.font="bold 10.5px 'Arial Narrow',system-ui,sans-serif";c.fillText("SEJKO",3.5,-72.5,52);
+    c.fillStyle="#eef1f8";c.font="bold 7px system-ui,sans-serif";c.fillText("H O N D A",0,-87);
+    // large smooth bumper in body colour
+    fill(c,paint(c,-58,-16,["#e8353f","#f4525a","#dc2b35","#a9141d","#7d0c13"]),"M-97 -56Q0 -59 97 -56Q100 -53 100 -46L99 -25Q97 -18 88 -18Q60 -14 40 -16L-86 -17Q-97 -18 -99 -26L-100 -46Q-100 -53 -97 -56Z");
+    stroke(c,"#ffffff55",2,"M-93 -48Q0 -51 93 -48");stroke(c,"#7c0d1466",1,"M-95 -56Q0 -59 95 -56");
+    // twin exhaust tips
+    for(const x of[50,62]){oval(c,paint(c,-21,-8,["#f2f4f8","#777d8a","#c8ccd5"]),x,-14.5,5.8,6);oval(c,"#08090c",x,-14.5,4,4.3)}
+  }else{// 2021+ five door fastback, proportions taken from a photo of the real car
+    both(s=>{rect(c,paint(c,-44,0,["#23252b","#101115","#050507"]),s*88-15,-44,30,44,7);for(const x of[80,87,94])stroke(c,"#33363f",1.3,`M${s*x} -11v9`)});
+    rect(c,"#0a0a0d",-74,-28,148,13,4);stroke(c,"#3a3d45",3,"M-52 -18Q-40 -22 0 -20Q40 -22 52 -18");
+    // mirrors
+    both(s=>{fill(c,"#0b0d12",`M${s*88} -112Q${s*106} -118 ${s*107} -110Q${s*105} -100 ${s*92} -101Z`);stroke(c,"#1c4fd0",3,`M${s*89} -113Q${s*104} -118 ${s*107} -110`)});
+    // body: narrow roof, long pillars, broad hips
+    fill(c,paint(c,-153,-22,["#3f7dff","#1c56e0","#1747c8","#0c2f91"]),"M-103 -26L-102 -55Q-100 -80 -97 -92Q-96 -106 -90 -116L-70 -140Q-62 -152 -45 -153Q0 -157 45 -153Q62 -152 70 -140L90 -116Q96 -106 97 -92Q100 -80 102 -55L103 -26Q96 -20 84 -21L-84 -21Q-96 -20 -103 -26Z");
+    stroke(c,"#ffffff70",1.4,"M-86 -118L-69 -139Q-61 -150 -44 -151M86 -118L69 -139Q61 -150 44 -151");
+    // rear window, then the wing standing in front of its lower part
+    glass(c,"M-72 -119L-66 -137Q-62 -147 -48 -148Q0 -151 48 -148Q62 -147 66 -137L72 -119Q0 -116 -72 -119Z",-150,-117);
+    stroke(c,"#050507",2,"M-53 -122L-4 -126");oval(c,"#15161b",-2,-126,4,2.4);
+    both(s=>fill(c,"#08090d",`M${s*60} -133L${s*76} -132L${s*75} -117L${s*62} -119L${s*69} -127Z`));
+    fill(c,paint(c,-137,-127,["#5b93ff","#1c56e0","#0c2f91"]),"M-78 -130Q-76 -135 -66 -136Q0 -140 66 -136Q76 -135 78 -130L76 -127Q0 -133 -76 -127Z");
+    fill(c,paint(c,-158,-144,["#5b93ff","#0f37a8"]),"M-5 -147Q-3 -150 0 -159Q3 -150 5 -147Q0 -143 -5 -147Z");
+    stroke(c,"#ffffff66",1.6,"M-77 -117Q0 -121 77 -117");
+    // lamps joined by a thin red strip
+    fill(c,"#a30d12","M-42 -114Q0 -116 42 -114L40 -110Q0 -112 -40 -110Z");
+    both(s=>{
+      fill(c,"#3a0609",`M${s*94} -93Q${s*91} -106 ${s*82} -112Q${s*62} -116 ${s*37} -114L${s*49} -100L${s*72} -92Z`);
+      fill(c,paint(c,-113,-93,["#ff4a44","#c90f12","#7d070a"]),`M${s*92.5} -94Q${s*90} -105 ${s*81} -111Q${s*62} -114.5 ${s*40} -113L${s*49} -101.5L${s*72} -93.5Z`);
+      fill(c,"#3b404b",`M${s*83} -107.5L${s*50} -108.5L${s*55} -103L${s*73} -97.5L${s*85} -99Z`);
+      const a=s<0?-74:60,b=s<0?-85:76;
+      rect(c,paint(c,-107,-100,["#ffffff","#aab4c4"]),a,-106.5,14,6,2);
+      rect(c,paint(c,-106,-99,["#ffb44d","#d96a08"]),b,-105.5,9,6,2);
+    });
+    // tailgate with its crease lines
+    stroke(c,"#08276f",1.3,"M-78 -111Q-74 -88 -62 -76Q-58 -72 -48 -71Q0 -69 48 -71Q58 -72 62 -76Q74 -88 78 -111");
+    stroke(c,"#6c9cff",1.4,"M-60 -90L-42 -90L-30 -96L30 -96L42 -90L60 -90");
+    c.textAlign="center";c.textBaseline="middle";
+    c.fillStyle="#eef1f8";c.font="bold 7.5px system-ui,sans-serif";c.fillText("H O N D A",0,-103.5);
+    c.fillStyle="#061a52";c.font="bold 6px system-ui,sans-serif";c.fillText("CIVIC",-53,-84);
+    rect(c,"#0a0c12",-24,-93,48,19,2.5);rect(c,paint(c,-91,-76,["#ffffff","#dde1e8"]),-22,-91,44,15,1.5);rect(c,"#1e46b4",-22,-91,5,15,1);
+    c.fillStyle="#14161d";c.font="bold 9.5px 'Arial Narrow',system-ui,sans-serif";c.fillText("RECKER",2.5,-83,36);
+    // bumper: reflectors, black diffuser with a silver edge, two wide exhaust frames
+    stroke(c,"#6c9cff99",1.6,"M-99 -62Q-60 -66 0 -63Q60 -66 99 -62");
+    both(s=>rect(c,paint(c,-70,-64,["#ff5a50","#a80d10"]),s*75-13,-69,26,4.6,2));
+    fill(c,paint(c,-44,-19,["#23262e","#0c0d12"]),"M-97 -41L-62 -42Q-56 -45 -48 -45L48 -45Q56 -45 62 -42L97 -41L95 -24Q90 -20 82 -21L-82 -21Q-90 -20 -95 -24Z");
+    stroke(c,"#cfd5e2",1.8,"M-93 -41L-62 -42Q-56 -45 -48 -45L48 -45Q56 -45 62 -42L93 -41");
+    for(const x of[-30,0,30])stroke(c,"#000",2.6,`M${x} -33v11`);
+    both(s=>{
+      fill(c,paint(c,-40,-25,["#f4f6fb","#6c7383","#c8ccd5"]),`M${s*91} -38L${s*59} -39Q${s*57} -38 ${s*59} -35L${s*65} -28Q${s*67} -26 ${s*71} -26L${s*86} -26Q${s*90} -26 ${s*91} -30Z`);
+      fill(c,"#050608",`M${s*87} -35.5L${s*63} -36L${s*68} -29.5L${s*86} -29Z`);
+    });
+  }
+}
+box.querySelectorAll("[data-car]").forEach(b=>{
+  const c=b.querySelector("canvas").getContext("2d");c.translate(240,335);c.scale(2.1,2.1);drawCar(c,b.dataset.car);
+  b.setAttribute("aria-pressed",b.dataset.car===car);
+  b.onclick=()=>{car=b.dataset.car;save("nakup-civic-car",car);box.querySelectorAll("[data-car]").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+});
+
+/* ---- the world: distances in metres, three lanes ---- */
+const LANE=2.3,ROAD=3.6,CAR_Z=5,CAM_H=4,FAR=130;
+const canvas=$("road"),ctx=canvas.getContext("2d");
+let W,H,F,HOR,state="menu",lane,x,tilt,speed,dist,things,nextRow,curve,curveGoal,curveLeft,last=0,endedAt=0;
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+  F=Math.min(W*.9,H*.55);HOR=Math.max(H*.3,H*.76-CAM_H*F/CAR_Z);
+}
+function reset(){lane=0;x=0;tilt=0;speed=14;dist=0;things=[];nextRow=40;curve=0;curveGoal=0;curveLeft=3}
+// screen position of a point lying x metres sideways and z metres ahead
+const bend=z=>curve*Math.max(0,z-CAR_Z)**2*.0016;
+const at=(wx,z)=>({s:F/z,x:W/2+(wx+bend(z)-x*.6)*F/z,y:HOR+CAM_H*F/z});
+
+function addRow(z){
+  const free=Math.floor(Math.random()*3)-1,others=[-1,0,1].filter(l=>l!==free);
+  const count=Math.random()<Math.min(.75,.3+dist/2500)?2:1;
+  if(Math.random()<.5)others.reverse();
+  const color=["#e0a100","#8b93a7","#2f8f6b","#7a4fb5"];
+  others.slice(0,count).forEach(l=>things.push({lane:l,z,type:["cone","barrier","truck"][Math.floor(Math.random()*3)],color:color[Math.floor(Math.random()*4)]}));
+}
+function update(dt){
+  speed=Math.min(40,speed+.35*dt);const step=speed*dt;dist+=step;
+  const goal=lane*LANE,move=Math.max(-11*dt,Math.min(11*dt,goal-x));x+=move;
+  tilt+=((goal-x)*.045-tilt)*Math.min(1,dt*12);
+  curveLeft-=dt;if(curveLeft<0){curveLeft=3+Math.random()*4;curveGoal=Math.random()<.3?0:(Math.random()*2-1)}
+  curve+=(curveGoal-curve)*Math.min(1,dt*.8);
+  things.forEach(t=>t.z-=step);
+  nextRow-=step;
+  if(nextRow<=0){addRow(FAR);nextRow=Math.max(20,speed*1.15)+Math.random()*8}
+  if(things.some(t=>Math.abs(t.z-CAR_Z)<1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
+  things=things.filter(t=>t.z>2.4);
+}
+function crash(){
+  state="over";endedAt=performance.now();navigator.vibrate?.(150);
+  const m=Math.floor(dist),record=m>best;if(record){best=m;save("nakup-civic-best",best)}
+  $("title").textContent=record?"🏆 Nový rekord!":"Náraz!";
+  $("info").textContent="Ujeto "+m+" m · rekord "+best+" m";
+  $("start").textContent="Jet znovu";$("pick").hidden=true;$("choose").hidden=false;
+  setTimeout(()=>{if(state==="over")$("panel").hidden=false},500);
+}
+
+function quad(color,a,b,wa,wb){shape(ctx,color,[[a.x-wa*a.s,a.y],[a.x+wa*a.s,a.y],[b.x+wb*b.s,b.y],[b.x-wb*b.s,b.y]])}
+function drawRoad(){
+  const sky=ctx.createLinearGradient(0,0,0,HOR);sky.addColorStop(0,"#2b3a75");sky.addColorStop(1,"#f29a6b");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,HOR+1);
+  const slide=-curve*30;
+  shape(ctx,"#4a4673",[[0,HOR],[W*.18+slide,HOR-46],[W*.36+slide,HOR-12],[W*.62+slide,HOR-62],[W*.86+slide,HOR-18],[W,HOR-34],[W,HOR]]);
+  ctx.fillStyle="#2f7d46";ctx.fillRect(0,HOR,W,H-HOR);
+  // slices of 3 m, nearest last; the colours move with the distance driven
+  const offset=dist%6,near=CAM_H*F/(H-HOR+40);
+  for(let z=FAR-offset;z>near-6;z-=3){
+    const z0=Math.max(near,z),z1=z+3;if(z1<=near)continue;
+    const a=at(0,z0),b=at(0,z1),dark=((Math.round((z+offset)/3))%2+2)%2;
+    ctx.fillStyle=dark?"#2a7240":"#2f7d46";ctx.fillRect(0,b.y,W,a.y-b.y+1);
+    quad(dark?"#e8e8e8":"#d6373c",a,b,ROAD+.35,ROAD+.35);
+    quad(dark?"#4b4f5a":"#50545f",a,b,ROAD,ROAD);
+    if(dark)for(const l of[-LANE/2,LANE/2])quad("#e9e9e9",at(l,z0),at(l,z1),.07,.07);
+  }
+}
+function drawThing(t){
+  const p=at(t.lane*LANE,t.z);ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.s/100,p.s/100);// 100 units = 1 m
+  if(t.type==="cone"){
+    rect(ctx,"#222",-55,-10,110,10,3);shape(ctx,"#ff7a1a",[[-38,-10],[-9,-112],[9,-112],[38,-10]]);
+    shape(ctx,"#fff",[[-27,-48],[-18,-80],[18,-80],[27,-48]]);
+  }else if(t.type==="barrier"){
+    rect(ctx,"#555",-75,-55,14,55);rect(ctx,"#555",61,-55,14,55);rect(ctx,"#fff",-90,-105,180,55,6);
+    for(let i=-90;i<80;i+=50)shape(ctx,"#d6373c",[[i,-50],[i+25,-105],[i+50,-105],[i+25,-50]]);
+  }else{
+    both(s=>rect(ctx,"#111",s*65-18,-40,36,40,8));rect(ctx,t.color,-90,-185,180,160,10);
+    rect(ctx,"#0004",-76,-170,152,112,4);rect(ctx,"#0006",-2,-170,4,112);both(s=>rect(ctx,"#ff453a",s*66-14,-46,28,13,3));
+  }
+  ctx.restore();
+}
+function draw(){
+  drawRoad();
+  const far=things.slice().sort((a,b)=>b.z-a.z);
+  far.filter(t=>t.z>=CAR_Z).forEach(drawThing);
+  const p=at(x,CAR_Z),k=1.85*p.s/200;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(k,k);ctx.rotate(tilt);drawCar(ctx,car);ctx.restore();
+  far.filter(t=>t.z<CAR_Z).forEach(drawThing);
+  if(state!=="menu"){
+    ctx.fillStyle="#0007";ctx.beginPath();ctx.roundRect(12,12,W-80,44,14);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="bold 18px system-ui,sans-serif";ctx.textBaseline="middle";
+    ctx.textAlign="left";ctx.fillText(Math.floor(dist)+" m",26,35);
+    ctx.textAlign="center";ctx.fillText(Math.round(speed*3.6)+" km/h",(W-56)/2,35);
+    ctx.textAlign="right";ctx.fillText("🏆 "+best,W-82,35);
+  }
+}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(state==="run")update(dt);
+  draw();raf=requestAnimationFrame(frame);
+}
+
+/* ---- controls ---- */
+const steer=d=>{if(state==="run")lane=Math.max(-1,Math.min(1,lane+d))};
+canvas.addEventListener("pointerdown",e=>steer(e.clientX<W/2?-1:1));
+addEventListener("keydown",e=>{if(!box.open)return;if(e.key==="ArrowLeft")steer(-1);if(e.key==="ArrowRight")steer(1)});
+$("start").onclick=()=>{if(performance.now()-endedAt<700)return;reset();state="run";$("panel").hidden=true};
+$("choose").onclick=()=>{reset();state="menu";$("title").textContent="Civic jízda";$("info").textContent="Vyberte auto.";$("pick").hidden=false;$("choose").hidden=true;$("start").textContent="Start"};
+// leaving the app must not end in a crash on return
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="run"&&box.open){state="pause";$("title").textContent="Pauza";$("info").textContent="";$("start").textContent="Pokračovat";$("pick").hidden=true;$("choose").hidden=false;$("panel").hidden=false}});
+const go=$("start").onclick;
+$("start").onclick=()=>{if(state==="pause"){state="run";$("panel").hidden=true}else go()};
+addEventListener("resize",()=>{if(box.open)size()});
+// the game runs only while its window is open
+const menu=$("choose").onclick;
+box.addEventListener("close",()=>{cancelAnimationFrame(raf);state="menu"});
+$("exit").onclick=()=>box.close();
+window.openGame=()=>{box.showModal();document.activeElement?.blur();size();menu();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)};
+})();
 window.claude?.hot?.snapshot(()=>({draft:$("new").value}));
 window.claude?.hot?.ready?window.claude.hot.ready(init):init(window.claude?.hot?.data??{});
 </script>
