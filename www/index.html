@@ -54,6 +54,8 @@ dialog button[aria-pressed=true]{border-color:var(--accent);background:var(--acc
 #colors button{width:48px;height:48px;margin:0;padding:0;border-radius:50%}
 #colors button[aria-pressed=true]{background:var(--c);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--card)}
 dialog h3+button{margin-top:0}
+#textval{width:100%;font:.8rem monospace;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;resize:none}
+#settings button[hidden]{display:none}
 .ren{width:40px;height:40px;flex:none;display:grid;place-content:center;border-radius:12px;background:#8882;margin-right:-8px}
 .ren svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #rename{width:min(380px,92vw)}
@@ -257,7 +259,22 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <details name="set"><summary>🧹 Zjednodušený režim</summary><div class="body">
 <div id="simples"><button data-simple="on">Zapnuto</button><button data-simple="off">Vypnuto</button></div>
 </div></details>
+<details name="set"><summary>💾 Záloha</summary><div class="body">
+<button id="export">Exportovat</button>
+<button id="import">Importovat ze souboru</button>
+<button id="paste">Importovat z textu</button>
+<button id="undo" hidden>Vrátit stav před importem</button>
+<input type="file" id="impfile" hidden>
+</div></details>
 <button id="close">Hotovo</button></dialog>
+<dialog id="impbox"><h3>Import zálohy</h3><p id="impinfo"></p>
+<button id="impmerge">Sloučit</button>
+<button id="impreplace">Nahradit vše</button>
+<button id="impcancel">Zrušit</button></dialog>
+<dialog id="textbox"><h3 id="texttitle"></h3><p id="texthint"></p>
+<textarea id="textval" rows="6" aria-label="Text zálohy"></textarea>
+<button id="textok"></button>
+<button id="textclose">Zpět</button></dialog>
 <dialog id="finish"><h3 id="finishq">Přesunout nákup mezi ukončené?</h3>
 <button id="finyes">Ano</button>
 <button id="finno">Ne</button></dialog>
@@ -282,8 +299,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované seznamy, uvnitř seznamu jeho položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
+<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.41<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.42<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -304,7 +322,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=(t,year)=>new Date(t).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric",...(year&&{year:"numeric"})});
 const fail=()=>$("status").textContent="Změnu se nepodařilo uložit. Zkontrolujte připojení.";
 
-function persist(id){
+function persist(id,keepTime){
+  if(lists[id]&&!keepTime)lists[id].updated=Date.now();
   if(!col){try{localStorage.setItem(KEY,JSON.stringify(lists))}catch(e){fail()}return}
   const data=lists[id]?JSON.parse(JSON.stringify(lists[id])):null;
   pending[id]=(pending[id]||0)+1;
@@ -726,7 +745,7 @@ $("form").onsubmit=e=>{
 // phone's Back button (Android app only): one level up, leave the app only from the main screen
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
-  const open=["quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else open.close();
@@ -776,6 +795,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.42","26.12.2026","Export a import dat (Nastavení, Záloha)."],
 ["1.41","26.12.2026","Zkrácená nápověda k odškrtávání."],
 ["1.40","26.12.2026","Nové pořadí velikostí písma v nastavení."],
 ["1.39","26.12.2026","Průhlednější horní a spodní lišta u tmavých barev."],
@@ -925,6 +945,123 @@ function setSimple(v){
 }
 setSimple(simple);
 document.querySelectorAll("[data-simple]").forEach(b=>b.onclick=()=>{setSimple(b.dataset.simple==="on");try{localStorage.setItem("nakup-simple",b.dataset.simple)}catch(e){}});
+/* ---- backup: export and import of the user's data ---- */
+const SAFETY="nakup-pojistka",LOOK=["size","color","bg","tone","hand","simple"];
+const isId=k=>/^[a-z0-9_-]{1,60}$/i.test(k)&&k!=="__proto__";
+function makeBackup(){
+  const look={};
+  for(const k of LOOK){try{const v=localStorage.getItem("nakup-"+k);if(v!=null)look[k]=v}catch(e){}}
+  return JSON.stringify({app:"nakupni-seznamy",format:1,saved:Date.now(),lists,look});
+}
+// accept only what the app itself writes; anything else is dropped
+function readBackup(text){
+  let d;try{d=JSON.parse(text)}catch(e){return null}
+  if(!d||d.app!=="nakupni-seznamy"||d.format!==1||!d.lists||typeof d.lists!=="object")return null;
+  const num=v=>Number.isFinite(v)?v:undefined,str=v=>String(v??"").slice(0,1500),clean={};
+  const trim=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o};
+  for(const [id,x] of Object.entries(d.lists)){
+    if(!isId(id)||!x||!Array.isArray(x.items))continue;
+    clean[id]=trim({name:str(x.name),created:num(x.created)??Date.now(),done:!!x.done,
+      note:x.note?true:undefined,archived:num(x.archived),order:num(x.order),updated:num(x.updated),
+      items:x.items.filter(i=>i&&isId(i.id)).map(i=>trim({id:i.id,name:str(i.name),done:!!i.done,archived:num(i.archived)}))});
+  }
+  return {lists:clean,look:d.look&&typeof d.look==="object"?d.look:{}};
+}
+const stamp=x=>x.updated??x.created;
+function applyBackup(data,replace){
+  if(replace){
+    for(const id of Object.keys(lists))if(!data.lists[id]){delete lists[id];persist(id,true)}
+  }
+  let n=0;
+  for(const [id,x] of Object.entries(data.lists)){
+    if(!replace&&lists[id]&&stamp(lists[id])>=stamp(x))continue;
+    lists[id]=x;persist(id,true);n++;
+  }
+  if(replace)applyLook(data.look);
+  render();return n;
+}
+function applyLook(look){
+  for(const k of LOOK){try{
+    if(typeof look[k]==="string")localStorage.setItem("nakup-"+k,look[k]);else localStorage.removeItem("nakup-"+k);
+  }catch(e){}}
+  const get=(k,d)=>typeof look[k]==="string"?look[k]:d;
+  setSize(get("size","100"));bg=get("bg","Bez vzoru");colorName=get("color","Modrá");setTone(get("tone","soft"));
+  setHand(get("hand","right"));setSimple(get("simple","on")!=="off");
+}
+function showText(text){
+  const out=text!=null;
+  $("texttitle").textContent=out?"Záloha jako text":"Vložit text zálohy";
+  $("texthint").textContent=out?"Soubor tady uložit nejde. Zkopírujte text a uschovejte ho.":"Vložte sem zkopírovaný text zálohy.";
+  $("textval").value=out?text:"";$("textval").readOnly=out;
+  $("textok").textContent=out?"Kopírovat":"Načíst";$("textok").dataset.mode=out?"copy":"load";
+  $("textbox").showModal();
+}
+async function exportData(){
+  if(!ready)return;
+  const text=makeBackup(),d=new Date(),two=n=>String(n).padStart(2,"0");
+  const name=`nakupni-seznamy-${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}.json`;
+  $("settings").close();
+  const plug=window.Capacitor?.Plugins;
+  try{
+    if(plug?.Filesystem&&plug?.Share){
+      const {uri}=await plug.Filesystem.writeFile({path:name,data:text,directory:"CACHE",encoding:"utf8"});
+      await plug.Share.share({title:name,files:[uri]});
+      return;
+    }
+    const downloads=await window.claude?.use("downloads");
+    if(downloads){await downloads.save({filename:name,data:text});toast("Záloha uložena");return}
+  }catch(e){
+    // closing the share sheet or saying no is not an error
+    if(e?.code==="declined"||/cancel/i.test(e?.message||""))return;
+  }
+  showText(text);
+}
+let incoming=null;
+function offerImport(text){
+  const data=readBackup(text);
+  if(!data){toast("Tohle není záloha z této aplikace");return}
+  incoming=data;
+  const all=Object.values(data.lists),notesN=all.filter(x=>x.note).length;
+  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN)+", poznámek: "+notesN+" (včetně archivu).";
+  $("impbox").showModal();
+}
+function doImport(replace){
+  const data=incoming;incoming=null;$("impbox").close();
+  if(!data||!ready)return;
+  try{localStorage.setItem(SAFETY,makeBackup())}catch(e){
+    if(replace){toast("Nejde uložit pojistnou kopii, nic se nezměnilo");return}
+  }
+  const n=applyBackup(data,replace);
+  location.hash="home";
+  toast(replace?"Data nahrazena":"Sloučeno, změn: "+n);
+}
+$("export").onclick=exportData;
+$("import").onclick=()=>$("impfile").click();
+$("impfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(!f)return;
+  $("settings").close();
+  try{offerImport(f.size>5e6?"":await f.text())}catch(err){toast("Soubor se nepodařilo přečíst")}
+};
+$("paste").onclick=()=>{$("settings").close();showText()};
+$("textok").onclick=async()=>{
+  const t=$("textval");
+  if($("textok").dataset.mode==="load"){const v=t.value;$("textbox").close();offerImport(v);return}
+  try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}
+  $("textok").textContent="Zkopírováno ✓";
+};
+$("textclose").onclick=()=>$("textbox").close();
+$("impmerge").onclick=()=>doImport(false);
+$("impreplace").onclick=()=>doImport(true);
+$("impcancel").onclick=()=>{incoming=null;$("impbox").close()};
+$("undo").onclick=()=>{
+  let data;try{data=readBackup(localStorage.getItem(SAFETY))}catch(e){}
+  if(!data)return;
+  applyBackup(data,true);$("settings").close();
+  try{localStorage.removeItem(SAFETY)}catch(e){}
+  location.hash="home";toast("Vrácen stav před importem");
+};
+$("gear").addEventListener("click",()=>{let has=false;try{has=!!localStorage.getItem(SAFETY)}catch(e){}$("undo").hidden=!has});
 window.claude?.hot?.snapshot(()=>({draft:$("new").value}));
 window.claude?.hot?.ready?window.claude.hot.ready(init):init(window.claude?.hot?.data??{});
 </script>
