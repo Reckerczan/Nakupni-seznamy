@@ -279,7 +279,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.35<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.36<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -760,6 +760,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.36","25.12.2026","Realističtější fotbalový míč na pozadí Sport."],
 ["1.35","25.12.2026","Nová položka se řadí na začátek."],
 ["1.34","25.12.2026","Nabídka přesunu mezi hotové i po archivaci poslední neodškrtnuté položky."],
 ["1.33","25.12.2026","Nové výchozí nastavení (pro praváky, bez vzoru, modrá, zjednodušený režim) a nová ikona aplikace."],
@@ -821,7 +822,8 @@ const BGS={
   "Sport":c=>{
     const at=(x,y,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})">${body}</g>`;
     const pent=(x,y,n,r)=>`<path fill="${c}" d="M${[0,1,2,3,4].map(k=>{const a=(k*72+r)*Math.PI/180;return (x+n*Math.sin(a)).toFixed(1)+" "+(y-n*Math.cos(a)).toFixed(1)}).join("L")}Z"/>`;
-    const soccer=`<circle r="30"/>`+pent(0,0,11,0)+[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0-11V-21M0-21L-10-28M0-21L10-28"/>${pent(17.6,-24.3,5,36)}</g>`).join("");
+    // central pentagon, five patches cut by the rim and the seams between them
+    const soccer=`<circle r="30"/>`+pent(0,0,10,0)+[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0-10V-18M8.5-23L19.25-15.2M13.9-19.1L17.6-24.3"/><path fill="${c}" d="M0-18L8.5-23L7-29.2A30 30 0 0 0-7-29.2L-8.5-23Z"/></g>`).join("");
     const basket=`<circle r="29"/><path d="M-29 0H29M0-29V29M-20-21Q-2 0-20 21M20-21Q2 0 20 21"/>`+[[-11,-14],[-7,-19],[11,-14],[7,-19],[-11,14],[-7,19],[11,14],[7,19],[-22,-7],[22,7],[-22,7],[22,-7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="${c}"/>`).join("");
     const racket=`<ellipse cy="-20" rx="21" ry="27"/><ellipse cy="-20" rx="17" ry="23"/><path stroke-width="1" d="M-12-36V-4M-6-42V2M0-43V3M6-42V2M12-36V-4M-12-36H12M-16-29H16M-17-22H17M-17-15H17M-15-8H15M-10-1H10"/><path d="M-14-1L-4 17V22M14-1L4 17V22M-7 9H7M-5 22H5V46H-5ZM-5 27L5 31M-5 34L5 38M-6 46H6"/>`+at(25,14,`<circle r="9"/><path d="M-7-6Q1 0-7 6M7-6Q-1 0 7 6"/>`);
     const cup=`<path d="M-21-30H21M-19-30V-14C-19 8 19 8 19-14V-30M-19-24H-29C-30-9-22-4-15-4M19-24H29C30-9 22-4 15-4M-5 3L-3 16M5 3L3 16M-13 16H13V22H-13ZM-19 22H19V32H-19Z"/><path fill="${c}" d="M0-23L3-16L10-15L5-10L6-3L0-7L-6-3L-5-10L-10-15L-3-16Z"/><path d="M-9 27H9"/>`;
