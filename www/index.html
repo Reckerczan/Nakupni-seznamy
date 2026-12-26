@@ -282,6 +282,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <dialog id="quit"><h3>Ukončit aplikaci?</h3>
 <button id="quityes">Ano</button>
 <button id="quitno">Ne</button></dialog>
+<dialog id="news"><h3>✅ Aktualizace proběhla</h3><p id="newsver"></p>
+<div id="newslist" style="max-height:45vh;overflow:auto;text-align:left"></div>
+<button id="newsok">Rozumím</button></dialog>
 <dialog id="update"><h3>Nová verze</h3><p id="updinfo"></p>
 <button id="updyes">Stáhnout</button>
 <button id="updno">Později</button></dialog>
@@ -304,9 +307,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
-<h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo.</p>
+<h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.44<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.45<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -321,6 +324,9 @@ const $=id=>document.getElementById(id);
 let lists={},view=null,col=null,ready=false,sure=null,shownView;
 const pending={},chain={},KEY="nakup-v1";
 // notes share everything with shopping lists, only the wording differs
+// version this device ran last time; read before the app stores anything
+let lastVer=null;
+try{lastVer=localStorage.getItem("nakup-ver")||(Object.keys(localStorage).some(k=>k.startsWith("nakup"))?"1.44":null)}catch(e){}
 let notes=false;try{notes=localStorage.getItem("nakup-mode")==="notes"}catch(e){}
 const say=(shop,note)=>notes?note:shop;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -751,7 +757,7 @@ $("form").onsubmit=e=>{
 // phone's Back button (Android app only): one level up, leave the app only from the main screen
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
-  const open=["update","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["news","update","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else open.close();
@@ -801,6 +807,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.45","26.12.2026","Po aktualizaci se zobrazí okno se seznamem změn."],
 ["1.44","26.12.2026","Upozornění na novou verzi aplikace."],
 ["1.43","26.12.2026","Nový obrázek nákupního košíku."],
 ["1.42","26.12.2026","Export a import dat (Nastavení, Záloha)."],
@@ -1088,6 +1095,23 @@ async function checkUpdate(){
 $("updyes").onclick=()=>{$("update").close();location.href=`https://github.com/${REPO}/releases/latest/download/nakupni-seznamy.apk`};
 $("updno").onclick=()=>$("update").close();
 setTimeout(checkUpdate,1500);
+/* ---- what changed, shown once after an update ---- */
+function showNews(){
+  const mine=/verze: (\d+\.\d+)/.exec(document.querySelector("#helpbox .author").textContent)?.[1];
+  if(!mine)return;
+  try{localStorage.setItem("nakup-ver",mine)}catch(e){return}
+  const list=HISTORY.filter(h=>Number(h[0])>Number(lastVer)&&Number(h[0])<=Number(mine));
+  if(!lastVer||!list.length)return;
+  $("newsver").textContent="Verze "+lastVer+" → "+mine;
+  $("newslist").replaceChildren(...list.map(h=>{
+    const p=document.createElement("p"),b=document.createElement("b");
+    p.style.margin="10px 0";b.textContent="Verze "+h[0];
+    p.append(b,document.createElement("br"),h[2]);return p;
+  }));
+  $("news").showModal();document.activeElement?.blur();
+}
+$("newsok").onclick=()=>$("news").close();
+showNews();
 window.claude?.hot?.snapshot(()=>({draft:$("new").value}));
 window.claude?.hot?.ready?window.claude.hot.ready(init):init(window.claude?.hot?.data??{});
 </script>
