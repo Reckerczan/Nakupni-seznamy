@@ -56,7 +56,8 @@ dialog button[aria-pressed=true]{border-color:var(--accent);background:var(--acc
 dialog h3+button{margin-top:0}
 .ren{width:40px;height:40px;flex:none;display:grid;place-content:center;border-radius:12px;background:#8882;margin-right:-8px}
 .ren svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#rename input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+#rename{width:min(380px,92vw)}
+#rename textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;resize:none;max-height:45vh;overflow-y:auto}
 .right{margin-left:auto;display:flex;gap:8px}
 .back-btn{flex:none;background:#8882;border-radius:12px;padding:8px 10px;font-size:.85rem}
 #form[hidden]{display:none}
@@ -261,7 +262,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <button id="quityes">Ano</button>
 <button id="quitno">Ne</button></dialog>
 <dialog id="rename"><form method="dialog" id="renform"><h3>Přejmenovat</h3>
-<input type="text" id="renval" maxlength="1500" autocomplete="off" aria-label="Nový název">
+<textarea id="renval" rows="1" maxlength="1500" autocomplete="off" enterkeyhint="done" aria-label="Nový název"></textarea>
 <button value="ok" id="renok">Uložit</button>
 <button type="button" id="rencancel">Zrušit</button></form></dialog>
 <dialog id="helpbox"><h3>Nápověda</h3>
@@ -279,7 +280,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.37<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.38<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -327,8 +328,10 @@ function row(key,done,name,sub,onCheck,onOpen,onDel,onRename){
 }
 let renameDone=null;
 function askName(old,done){
-  renameDone=done;$("renval").value=old;$("rename").showModal();$("renval").select();
+  renameDone=done;$("renval").value=old;$("rename").showModal();fitName();$("renval").select();
 }
+// the rename box grows so that the whole text is visible
+function fitName(){const t=$("renval");t.style.height="auto";t.style.height=t.scrollHeight+2+"px"}
 function archRow(key,name,sub,onRestore,onDel){
   const li=el("li","arch"),m=el("div","main");
   m.append(el("span","name",name),el("span","sub",sub));
@@ -680,6 +683,8 @@ $("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
   if(!t){toast(view?"Zadej název položky":say("Zadej název seznamu","Zadej název poznámky"));$("renval").focus();return}
   $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
+$("renval").oninput=()=>{const t=$("renval");if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g," ");fitName()};
+$("renval").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("renform").requestSubmit()}};
 $("rename").addEventListener("close",()=>{$("toast").classList.remove("on");document.body.append($("toast"))});
 $("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id,finishTo)};
 $("finno").onclick=()=>{finishId=null;$("finish").close()};
@@ -768,6 +773,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.38","26.12.2026","Při přejmenování je vidět celý text na více řádcích."],
 ["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá nebo nová položka."],
 ["1.36","25.12.2026","Realističtější fotbalový míč na pozadí Sport."],
 ["1.35","25.12.2026","Nová položka se řadí na začátek."],
