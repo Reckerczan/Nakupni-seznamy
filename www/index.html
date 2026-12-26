@@ -346,7 +346,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.51<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.52<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -853,6 +853,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.52","26.12.2026","Nová pozadí: Nuly a jedničky a Srdíčka."],
 ["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
 ["1.50","26.12.2026","Poznámky se přejmenovaly na Úkoly."],
 ["1.49","26.12.2026","Zámek aplikace otiskem prstu (Nastavení, Zámek)."],
@@ -942,6 +943,21 @@ const BGS={
   "Mlha":c=>svg(400,800,["M0 0H260C230 70 300 120 190 170S60 150 0 250Z","M400 90C300 140 350 250 240 300S150 420 260 450S360 390 400 470Z","M0 330C90 300 190 370 130 450S180 580 80 620S20 600 0 650Z","M400 540C310 520 250 610 300 660S200 760 120 800H400Z","M0 160C130 200 80 300 210 340S400 260 400 330V400C280 420 300 520 190 520S90 420 0 470Z"].map(d=>`<path d="${d}" fill="${c}" fill-opacity=".16"/>`).join(""))+" center/cover fixed"
 };
 let bg="Bez vzoru",hex="#1769d2";
+BGS["Nuly a jedničky"]=c=>{
+  // nothing but "recker" in binary (ASCII), over and over, read line by line
+  const code=[..."recker"].map(l=>l.charCodeAt(0).toString(2).padStart(8,"0")).join("");
+  // as many columns as fit the screen exactly; after 48 rows the text is whole again, so the tile joins up
+  const width=document.documentElement.clientWidth,cols=Math.round(width/22),step=width/cols;
+  let out="";
+  for(let y=0;y<48;y++)for(let x=0;x<cols;x++)
+    out+=`<use href="#b${code[(y*cols+x)%48]}" x="${(x*step+step/2).toFixed(2)}" y="${y*28+14}"/>`;
+  const g=(id,d)=>`<path id="${id}" d="${d}"/>`;
+  return svg(width,48*28,`<defs>${g("b1","M-3.5-4L1-7.5V7.5")+g("b0","M0-7.5C6-7.5 6 7.5 0 7.5S-6-7.5 0-7.5Z")}</defs><g fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${out}</g>`)+" fixed";
+};
+BGS["Srdíčka"]=c=>svg(210,210,[[38,36,1.5],[120,28,.7],[176,62,1.05],[88,86,.9],[30,118,.65],[140,126,1.7],[68,166,1.2],[190,160,.6],[172,194,.85],[22,190,.55],[112,188,.5]].map(([x,y,k])=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 14C-7 9-17 2-17-6C-17-12-12-15-8-15C-4-15-1-12 0-9C1-12 4-15 8-15C12-15 17-12 17-6C17 2 7 9 0 14Z" fill="${c}" fill-opacity=".22"/>`).join(""))+" fixed";
+// the digits are laid out for the screen width, so lay them out again when it changes
+let bgWidth=document.documentElement.clientWidth;
+window.addEventListener("resize",()=>{const w=document.documentElement.clientWidth;if(w!==bgWidth){bgWidth=w;if(bg==="Nuly a jedničky")setBg(bg)}});
 function setBg(name){
   bg=BGS[name]?name:"Šrafování";
   document.documentElement.style.setProperty("--pattern",BGS[bg](hex));
