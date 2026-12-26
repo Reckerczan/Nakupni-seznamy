@@ -271,7 +271,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
 <h4>🧺 Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
-<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek (nebo po archivaci poslední nezaškrtnuté) se aplikace zeptá, zda má nákup ukončit. Když v ukončeném nákupu zrušíte zaškrtnutí nebo z archivu obnovíte nezaškrtnutou položku, nabídne jeho vrácení mezi otevřené.</p>
+<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup. Položku přesune jen ťuknutí na zaškrtávací pole, ne na název. Po zaškrtnutí všech položek (nebo po archivaci poslední nezaškrtnuté) se aplikace zeptá, zda má nákup ukončit. Když v ukončeném nákupu zrušíte zaškrtnutí z archivu obnovíte nezaškrtnutou položku nebo přidáte novou, nabídne jeho vrácení mezi otevřené.</p>
 <h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
 <h4>↕️ Změna pořadí</h4><p>Podržte prst na názvu, až se řádek zvýrazní, a přetáhněte ho.</p>
 <h4>× Archivace</h4><p>Křížek přesune seznam nebo položku do archivu, nic se hned nemaže.</p>
@@ -707,7 +707,7 @@ $("form").onsubmit=e=>{
   if(l){
     if(!t){toast("Zadej název položky");$("new").focus();return}
     $("toast").classList.remove("on");
-    l.items.unshift({id:uid(),name:t,done:false});l.done=false;persist(view);
+    l.items.unshift({id:uid(),name:t,done:false});persist(view);if(l.done)askFinish(view,true);
     $("new").value="";render();$("new").focus();
   }else{
     const id=uid();
@@ -768,7 +768,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
-["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá položka."],
+["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá nebo nová položka."],
 ["1.36","25.12.2026","Realističtější fotbalový míč na pozadí Sport."],
 ["1.35","25.12.2026","Nová položka se řadí na začátek."],
 ["1.34","25.12.2026","Nabídka přesunu mezi hotové i po archivaci poslední neodškrtnuté položky."],
