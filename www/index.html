@@ -236,11 +236,11 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <dialog id="settings"><h3>Nastavení</h3>
 <details name="set"><summary>🔠 Velikost textu</summary><div class="body">
 <button data-size="76">Nejmenší</button>
-<button data-size="87">Malé</button>
-<button data-size="93">Menší</button>
+<button data-size="87">Menší</button>
+<button data-size="93">Malé</button>
 <button data-size="100">Normální</button>
-<button data-size="115">Větší</button>
-<button data-size="132">Velké</button>
+<button data-size="115">Velké</button>
+<button data-size="132">Větší</button>
 <button data-size="150">Největší</button>
 </div></details>
 <details name="set"><summary>✋ Ovládání</summary><div class="body">
@@ -283,7 +283,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.39<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.40<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -776,6 +776,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.40","26.12.2026","Nové pořadí velikostí písma v nastavení."],
 ["1.39","26.12.2026","Průhlednější horní a spodní lišta u tmavých barev."],
 ["1.38","26.12.2026","Při přejmenování je vidět celý text na více řádcích."],
 ["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá nebo nová položka."],
