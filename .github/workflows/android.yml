@@ -28,9 +28,9 @@ jobs:
           npm install
           npx cap add android
           cp -r android-res/. android/app/src/main/res/
-          # own native code: the fingerprint lock
+          # own native code: the fingerprint lock and the Google Drive sign-in
           cp android-src/*.java android/app/src/main/java/cz/recker/nakupniseznamy/
-          printf '\ndependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n}\n' >> android/app/build.gradle
+          printf '\ndependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n    implementation "com.google.android.gms:play-services-auth:21.3.0"\n}\n' >> android/app/build.gradle
 
       - name: Set the version from the help text
         run: |

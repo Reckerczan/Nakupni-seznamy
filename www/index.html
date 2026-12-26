@@ -270,6 +270,13 @@ html.locked body>*:not(#lock){visibility:hidden}
 <button id="paste">Importovat z textu</button>
 <button id="undo" hidden>Vrátit stav před importem</button>
 <input type="file" id="impfile" hidden>
+<p style="width:100%">Automatická záloha na Google Disk:</p>
+<button data-drive="on">Zapnuto</button>
+<button data-drive="off">Vypnuto</button>
+<button id="drivenow">Zálohovat teď</button>
+<button id="drivelist">Obnovit z Disku</button>
+<button id="drivewipe">Smazat všechny zálohy</button>
+<p id="drivemsg" role="status" style="width:100%"></p>
 </div></details>
 <details name="set"><summary>🔒 Zámek</summary><div class="body">
 <p style="width:100%">Odemykat otiskem prstu:</p>
@@ -285,6 +292,12 @@ html.locked body>*:not(#lock){visibility:hidden}
 <button data-notify="off">Vypnuto</button>
 </div></details>
 <button id="close">Hotovo</button></dialog>
+<dialog id="drivebox"><h3>Zálohy na Google Disku</h3><p id="driveinfo"></p>
+<div id="driveitems" style="max-height:50vh;overflow:auto"></div>
+<button id="driveclose">Zpět</button></dialog>
+<dialog id="drivedel"><h3>Smazat všechny zálohy na Google Disku?</h3><p>Nepůjde to vrátit. Data v telefonu zůstanou.</p>
+<button id="drivedelyes">Ano, smazat</button>
+<button id="drivedelno">Ne</button></dialog>
 <dialog id="impbox"><h3>Import zálohy</h3><p id="impinfo"></p>
 <button id="impmerge">Sloučit</button>
 <button id="impreplace">Nahradit vše</button>
@@ -329,10 +342,11 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i úkoly do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
+<h4>☁️ Google Disk</h4><p>V Nastavení v části Záloha. Po zapnutí a přihlášení ke Google účtu se data sama zálohují, když aplikaci opustíte a něco se změnilo. Uchovávají se všechny zálohy z posledních 7 dní a ze starších poslední za každý týden. Na novém telefonu použijte „Obnovit ze zálohy“ a stejný účet. Zálohy vidí jen tato aplikace.</p>
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.50<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.51<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -467,7 +481,15 @@ function render(){
     };
     section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní úkoly"));
     section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové úkoly"));
-    if(!all.length)root.append(empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +.")));
+    if(!all.length){
+      const box=empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +."));
+      // a new phone: nothing here at all, offer the backups on Google Drive
+      if(window.Capacitor?.isNativePlatform?.()&&!Object.keys(lists).length){
+        const b=el("button","","Obnovit ze zálohy");b.style.cssText="margin-top:16px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)";
+        b.onclick=()=>showBackups();box.append(b);
+      }
+      root.append(box);
+    }
   }
 }
 // offer to finish the shopping once every item is in the basket
@@ -781,7 +803,7 @@ $("form").onsubmit=e=>{
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
   if($("lock").open)return phone.exitApp();
-  const open=["news","noupd","update","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else open.close();
@@ -831,6 +853,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
 ["1.50","26.12.2026","Poznámky se přejmenovaly na Úkoly."],
 ["1.49","26.12.2026","Zámek aplikace otiskem prstu (Nastavení, Zámek)."],
 ["1.48","26.12.2026","Stažený instalační soubor má v názvu číslo verze."],
@@ -1105,6 +1128,124 @@ $("undo").onclick=()=>{
   try{localStorage.removeItem(SAFETY)}catch(e){}
   location.hash="home";toast("Vrácen stav před importem");
 };
+/* ---- backup to the app's hidden folder on the user's Google Drive (installed app only) ---- */
+const drive=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.Drive:null;
+const DRIVE="https://www.googleapis.com/drive/v3/files",WEEK_KEEPS_ALL=7*864e5;
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const write=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let driveOn=!!read("nakup-drive"),driveRunning=null;
+const when=t=>new Date(t).toLocaleString("cs-CZ",{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const deviceId=()=>read("nakup-device")||(write("nakup-device",uid()),read("nakup-device")||"x");
+async function driveCall(token,url,opt={}){
+  const r=await fetch(url,{...opt,headers:{Authorization:"Bearer "+token,...opt.headers}});
+  if(!r.ok)throw new Error("Drive "+r.status);
+  return r;
+}
+const driveToken=async interactive=>(await drive.token({interactive})).token;
+async function driveFiles(token){
+  let files=[],page="";
+  do{
+    const d=await (await driveCall(token,`${DRIVE}?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,createdTime,appProperties)${page&&"&pageToken="+encodeURIComponent(page)}`)).json();
+    files=files.concat(d.files||[]);page=d.nextPageToken||"";
+  }while(page);
+  return files.sort((a,b)=>Date.parse(b.createdTime)-Date.parse(a.createdTime));
+}
+// everything from the last 7 days stays; from older ones the last backup of each week (Monday to Sunday) of each phone
+function outdated(files,now){
+  const seen=new Set();
+  return files.filter(f=>{// newest first
+    const d=new Date(f.createdTime);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
+    const week=d.toDateString()+"|"+(f.appProperties?.device||""),newest=!seen.has(week);
+    seen.add(week);
+    return !newest&&now-Date.parse(f.createdTime)>WEEK_KEEPS_ALL;
+  });
+}
+async function signature(){
+  const d=JSON.parse(makeBackup());delete d.saved;
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(d)));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+const gzip=async text=>new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
+const gunzip=async blob=>new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+async function upload(token,text){
+  const meta={name:`zaloha ${new Date().toISOString()}.json.gz`,parents:["appDataFolder"],appProperties:{device:deviceId()}},line="nakup"+uid()+uid();
+  const body=new Blob([`--${line}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${line}\r\nContent-Type: application/gzip\r\n\r\n`,await gzip(text),`\r\n--${line}--`]);
+  await driveCall(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+line},body});
+}
+// force: the "back up now" button. Returns false when there was nothing to save.
+function backupNow(force){
+  if(driveRunning)return driveRunning;
+  return driveRunning=(async()=>{
+    // an empty app (fresh install) must never become a backup
+    if(!drive||!ready||!Object.keys(lists).length)return false;
+    const sig=await signature();
+    if(!force&&sig===read("nakup-drive-sig"))return false;
+    const token=await driveToken(false);
+    await upload(token,makeBackup());
+    write("nakup-drive-sig",sig);write("nakup-drive-time",Date.now());
+    try{for(const f of outdated(await driveFiles(token),Date.now()))await driveCall(token,DRIVE+"/"+f.id,{method:"DELETE"})}catch(e){}// next time
+    return true;
+  })().finally(()=>{driveRunning=null});
+}
+const autoBackup=()=>{if(driveOn)backupNow(false).catch(()=>{})};// offline: next time
+const driveFail=e=>/Drive \d|fetch|network/i.test(e?.message||"")?"Nepodařilo se spojit s Google Diskem. Zkontrolujte internet.":"Přihlášení ke Googlu se nepodařilo.";
+function driveState(text){
+  document.querySelectorAll("[data-drive]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.drive==="on")===driveOn));
+  $("drivenow").hidden=!driveOn;
+  const t=+read("nakup-drive-time");
+  $("drivemsg").textContent=text??(t?"Poslední záloha: "+when(t):"");
+}
+const onlyApp=()=>{if(drive)return false;$("drivemsg").textContent="Záloha na Disk funguje jen v nainstalované aplikaci.";return true};
+document.querySelectorAll("[data-drive]").forEach(b=>b.onclick=async()=>{
+  const on=b.dataset.drive==="on";
+  if(onlyApp()||on===driveOn)return;
+  if(!on){driveOn=false;write("nakup-drive",null);driveState("Zálohování vypnuto. Dřívější zálohy na Disku zůstaly.");return}
+  driveState("Přihlašuji…");
+  try{await driveToken(true)}catch(e){driveState(driveFail(e));return}
+  driveOn=true;write("nakup-drive","1");write("nakup-drive-sig",null);driveState("Zálohuji…");
+  try{driveState(await backupNow(false)?undefined:"Zapnuto. Zatím není co zálohovat.")}catch(e){driveState(driveFail(e))}
+});
+$("drivenow").onclick=async()=>{
+  driveState("Zálohuji…");
+  try{await driveToken(true);driveState(await backupNow(true)?"✅ Zálohováno "+when(Date.now()):"Zatím není co zálohovat.")}catch(e){driveState(driveFail(e))}
+};
+async function showBackups(){
+  if(onlyApp())return;
+  const info=$("driveinfo"),box=$("driveitems");
+  info.textContent="Načítám…";box.replaceChildren();$("drivebox").showModal();
+  try{
+    const token=await driveToken(true),files=await driveFiles(token);
+    info.textContent=files.length?"Vyberte zálohu podle data a času.":"Na Disku zatím žádná záloha není.";
+    box.replaceChildren(...files.map(f=>{
+      const b=el("button","",when(f.createdTime));
+      b.onclick=async()=>{
+        info.textContent="Stahuji…";
+        try{
+          const text=await gunzip(await (await driveCall(await driveToken(true),DRIVE+"/"+f.id+"?alt=media")).blob());
+          if(!$("drivebox").open)return;// closed while downloading
+          $("drivebox").close();$("settings").close();offerImport(text);
+        }catch(e){info.textContent=driveFail(e)}
+      };
+      return b;
+    }));
+  }catch(e){info.textContent=driveFail(e)}
+}
+$("drivelist").onclick=showBackups;
+$("driveclose").onclick=()=>$("drivebox").close();
+$("drivewipe").onclick=()=>{if(!onlyApp())$("drivedel").showModal()};
+$("drivedelno").onclick=()=>$("drivedel").close();
+$("drivedelyes").onclick=async()=>{
+  $("drivedel").close();driveState("Mažu zálohy…");
+  try{
+    const token=await driveToken(true);
+    for(const f of await driveFiles(token))await driveCall(token,DRIVE+"/"+f.id,{method:"DELETE"});
+    write("nakup-drive-time",null);driveState("Všechny zálohy jsou smazané.");
+  }catch(e){driveState(driveFail(e))}
+};
+$("gear").addEventListener("click",()=>driveState());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)autoBackup()});
+window.addEventListener("online",autoBackup);
+setTimeout(autoBackup,4000);// changes that could not be sent last time
 $("gear").addEventListener("click",()=>{let has=false;try{has=!!localStorage.getItem(SAFETY)}catch(e){}$("undo").hidden=!has});
 /* ---- notice about a newer version (installed app only) ---- */
 const REPO="Reckerczan/Nakupni-seznamy";
