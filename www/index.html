@@ -227,6 +227,8 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 /* dark colours: more see-through top and bottom bars */
 .dark header,.dark #form div{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 10%,transparent),color-mix(in srgb,var(--accent) 8%,transparent) 55%,color-mix(in srgb,var(--accent) 18%,transparent)) color-mix(in srgb,var(--page) 10%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.45);backdrop-filter:blur(8px) saturate(1.45);box-shadow:inset 0 3px 2px var(--rim),inset 0 -12px 18px color-mix(in srgb,var(--accent) 33%,transparent),0 3px 0 color-mix(in srgb,var(--accent) 50%,transparent),0 13px 25px color-mix(in srgb,var(--accent) 34%,#0003)}
 .vivid.deep header,.vivid.deep #form div{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 56%,transparent),color-mix(in srgb,var(--accent) 73%,transparent))}
+#lock{width:min(340px,90vw);text-align:center}
+html.locked body>*:not(#lock){visibility:hidden}
 </style>
 </head>
 <body>
@@ -267,6 +269,12 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <button id="undo" hidden>Vrátit stav před importem</button>
 <input type="file" id="impfile" hidden>
 </div></details>
+<details name="set"><summary>🔒 Zámek</summary><div class="body">
+<p style="width:100%">Odemykat otiskem prstu:</p>
+<button data-lock="on">Zapnuto</button>
+<button data-lock="off">Vypnuto</button>
+<p id="lockmsg" role="status" style="width:100%"></p>
+</div></details>
 <details name="set"><summary>🔄 Aktualizace</summary><div class="body">
 <button id="updcheck">Zkontrolovat aktualizace</button>
 <p id="updmsg" role="status" style="width:100%"></p>
@@ -298,6 +306,8 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <button id="updnever">Příště nezobrazovat</button></dialog>
 <dialog id="noupd"><h3>Upozornění vypnuto</h3><p>Aplikaci můžete kdykoli aktualizovat ručně: Nastavení → 🔄 Aktualizace. Tamtéž jde upozornění znovu zapnout.</p>
 <button id="noupdok">Rozumím</button></dialog>
+<dialog id="lock"><h3>🔒 Aplikace je zamčená</h3>
+<button id="unlock">Odemknout</button></dialog>
 <dialog id="rename"><form method="dialog" id="renform"><h3>Přejmenovat</h3>
 <textarea id="renval" rows="1" maxlength="1500" autocomplete="off" enterkeyhint="done" aria-label="Nový název"></textarea>
 <button value="ok" id="renok">Uložit</button>
@@ -317,9 +327,10 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
+<h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.48<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.49<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -767,6 +778,7 @@ $("form").onsubmit=e=>{
 // phone's Back button (Android app only): one level up, leave the app only from the main screen
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
+  if($("lock").open)return phone.exitApp();
   const open=["news","noupd","update","textbox","impbox","quit","finish","rename","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
@@ -817,6 +829,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.49","26.12.2026","Zámek aplikace otiskem prstu (Nastavení, Zámek)."],
 ["1.48","26.12.2026","Stažený instalační soubor má v názvu číslo verze."],
 ["1.47","26.12.2026","Přepínač upozornění na nové verze v Nastavení."],
 ["1.46","26.12.2026","Upozornění na aktualizaci lze vypnout. Ruční kontrola aktualizací v Nastavení."],
@@ -1139,7 +1152,54 @@ $("noupdok").onclick=()=>$("noupd").close();
 // an address outside the app opens in the phone's browser
 $("updyes").onclick=()=>{$("update").close();location.href=`https://github.com/${REPO}/releases/download/v${offered}/nakupni-seznamy-v${offered}.apk`};
 $("updno").onclick=()=>$("update").close();
-setTimeout(checkUpdate,1500);
+/* ---- fingerprint lock (installed app only) ---- */
+const guard=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.Lock:null;
+const lockBox=$("lock"),lockShow=HTMLDialogElement.prototype.showModal,lockShut=HTMLDialogElement.prototype.close;
+let lockOn=false,asking=false,leftAt=0,updateLater=false;
+try{lockOn=!!localStorage.getItem("nakup-lock")}catch(e){}
+lockBox.close=()=>{};// neither Back nor Escape may dismiss it
+lockBox.addEventListener("close",()=>{if(document.documentElement.classList.contains("locked"))lockShow.call(lockBox)});
+const secure=async()=>{try{return (await guard.available()).available}catch(e){return false}};
+async function verify(reason){
+  if(asking)return false;
+  asking=true;
+  try{return (await guard.authenticate({reason})).ok}catch(e){return false}
+  finally{asking=false;leftAt=0}
+}
+function unlock(){
+  document.documentElement.classList.remove("locked");
+  if(lockBox.open)lockShut.call(lockBox);
+  if(updateLater){updateLater=false;setTimeout(checkUpdate,500)}
+}
+async function lock(){
+  document.documentElement.classList.add("locked");
+  if(!lockBox.open)lockShow.call(lockBox);
+  // without a screen lock on the phone nothing could open the app again
+  if(!await secure()||await verify("Odemkněte aplikaci"))unlock();
+}
+$("unlock").onclick=lock;
+function showLockState(){
+  document.querySelectorAll("[data-lock]").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.lock==="on")===lockOn));
+}
+document.querySelectorAll("[data-lock]").forEach(b=>b.onclick=async()=>{
+  const on=b.dataset.lock==="on",msg=$("lockmsg");
+  msg.textContent="";
+  if(!guard){msg.textContent="Zámek funguje jen v nainstalované aplikaci.";return}
+  if(on===lockOn)return;
+  if(!await secure()){msg.textContent="Nejdřív v telefonu nastavte zámek obrazovky a otisk prstu.";return}
+  if(!await verify(on?"Potvrďte zapnutí zámku":"Potvrďte vypnutí zámku"))return;
+  try{on?localStorage.setItem("nakup-lock","1"):localStorage.removeItem("nakup-lock")}catch(e){msg.textContent="Volbu se nepodařilo uložit.";return}
+  lockOn=on;showLockState();guard.hidePreview({hide:on}).catch(()=>{});
+});
+showLockState();
+$("gear").addEventListener("click",()=>{$("lockmsg").textContent=""});
+document.addEventListener("visibilitychange",()=>{
+  if(!guard||!lockOn||asking||lockBox.open)return;
+  if(document.hidden)leftAt=Date.now();
+  else if(leftAt&&Date.now()-leftAt>60000)lock();
+});
+if(guard&&lockOn){updateLater=true;guard.hidePreview({hide:true}).catch(()=>{});lock()}
+else setTimeout(checkUpdate,1500);
 /* ---- what changed, shown once after an update ---- */
 function showNews(){
   const mine=/verze: (\d+\.\d+)/.exec(document.querySelector("#helpbox .author").textContent)?.[1];
