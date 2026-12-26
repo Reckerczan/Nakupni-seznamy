@@ -62,4 +62,6 @@ jobs:
             --out nakupni-seznamy.apk android/app/build/outputs/apk/release/app-release-unsigned.apk
           "$TOOLS/apksigner" verify --print-certs nakupni-seznamy.apk
           rm "$RUNNER_TEMP/key.jks"
-          gh release create "v$VERSION" nakupni-seznamy.apk --title "Verze $VERSION" --notes "Nákupní seznamy $VERSION"
+          # the plain name is what older installed versions and the permanent link download
+          cp nakupni-seznamy.apk "nakupni-seznamy-v$VERSION.apk"
+          gh release create "v$VERSION" nakupni-seznamy.apk "nakupni-seznamy-v$VERSION.apk" --title "Verze $VERSION" --notes "Nákupní seznamy $VERSION"

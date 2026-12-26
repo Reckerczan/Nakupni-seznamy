@@ -319,7 +319,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.47<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.48<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -817,6 +817,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.48","26.12.2026","Stažený instalační soubor má v názvu číslo verze."],
 ["1.47","26.12.2026","Přepínač upozornění na nové verze v Nastavení."],
 ["1.46","26.12.2026","Upozornění na aktualizaci lze vypnout. Ruční kontrola aktualizací v Nastavení."],
 ["1.45","26.12.2026","Po aktualizaci se zobrazí okno se seznamem změn."],
@@ -1092,7 +1093,9 @@ $("gear").addEventListener("click",()=>{let has=false;try{has=!!localStorage.get
 /* ---- notice about a newer version (installed app only) ---- */
 const REPO="Reckerczan/Nakupni-seznamy";
 const myVersion=()=>/verze: (\d+\.\d+)/.exec(document.querySelector("#helpbox .author").textContent)?.[1];
+let offered;
 function offerUpdate(latest,manual){
+  offered=latest;
   $("updinfo").textContent="Je k dispozici nová verze "+latest+". Stáhněte ji a nainstalujte přes stávající aplikaci, data zůstanou.";
   $("updnever").hidden=manual;
   $("update").showModal();
@@ -1134,7 +1137,7 @@ document.querySelectorAll("[data-notify]").forEach(b=>b.onclick=()=>setNotify(b.
 $("updnever").onclick=()=>{setNotify(false);$("update").close();$("noupd").showModal()};
 $("noupdok").onclick=()=>$("noupd").close();
 // an address outside the app opens in the phone's browser
-$("updyes").onclick=()=>{$("update").close();location.href=`https://github.com/${REPO}/releases/latest/download/nakupni-seznamy.apk`};
+$("updyes").onclick=()=>{$("update").close();location.href=`https://github.com/${REPO}/releases/download/v${offered}/nakupni-seznamy-v${offered}.apk`};
 $("updno").onclick=()=>$("update").close();
 setTimeout(checkUpdate,1500);
 /* ---- what changed, shown once after an update ---- */
