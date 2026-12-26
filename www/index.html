@@ -229,11 +229,13 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 .vivid.deep header,.vivid.deep #form div{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 56%,transparent),color-mix(in srgb,var(--accent) 73%,transparent))}
 #lock{width:min(340px,90vw);text-align:center}
 html.locked body>*:not(#lock){visibility:hidden}
+#mode>span{white-space:pre-line}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na úkoly</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na
+úkoly</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
 <h1 id="title">Nákupní seznamy</h1>
 <p id="info">Načítám…</p>
 <div class="bar" id="bar" hidden><i></i></div>
@@ -429,7 +431,7 @@ function render(){
   const root=$("content");root.textContent="";
   const l=view&&lists[view]&&!lists[view].archived?lists[view]:null;
   if(l)notes=!!l.note;
-  $("mode").lastChild.textContent=say("Jdi na úkoly","Jdi na seznamy");
+  $("mode").lastChild.textContent=say("Jdi na\núkoly","Jdi na\nseznamy");
   const arch=location.hash==="#archive"||(location.hash.startsWith("#a-")&&!!l);
   document.body.classList.toggle("compact",!!l&&!arch);
   $("form").hidden=arch;$("arch").hidden=arch;
