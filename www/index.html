@@ -233,7 +233,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na poznámky</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na úkoly</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
 <h1 id="title">Nákupní seznamy</h1>
 <p id="info">Načítám…</p>
 <div class="bar" id="bar" hidden><i></i></div>
@@ -316,7 +316,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <p><b>Vítejte v české aplikaci Nákupní seznamy!</b></p>
 <p>Pomůže vám připravit si nákup doma a v&nbsp;obchodě si pohodlně odškrtávat, co už máte v&nbsp;košíku. Na nic tak nezapomenete.</p>
 <p>Děkujeme, že jste si ji vybrali.</p>
-<h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
+<h4>🔁 Nákupy a úkoly</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Úkoly. Úkoly fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
 <h4><svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
 <h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup.</p>
@@ -326,11 +326,11 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované seznamy, uvnitř seznamu jeho položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
-<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
+<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i úkoly do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.49<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.50<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -405,7 +405,7 @@ function renderArchive(root){
       ()=>{delete i.archived;persist(view);location.hash="s-"+view;if(!i.done)askFinish(view,true)},
       ()=>{x.items=x.items.filter(y=>y!==i);persist(view);render()}));
   }else{
-    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv poznámek");
+    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv úkolů");
     $("info").textContent="Smazání v archivu je nevratné.";
     for(const [id,x] of Object.entries(lists).filter(a=>a[1].archived&&!!a[1].note===notes))rows.push(archRow(id,x.name,
       "Založeno "+fmt(x.created,x.done)+" · položek: "+x.items.filter(i=>!i.archived).length,
@@ -429,14 +429,14 @@ function render(){
   const root=$("content");root.textContent="";
   const l=view&&lists[view]&&!lists[view].archived?lists[view]:null;
   if(l)notes=!!l.note;
-  $("mode").lastChild.textContent=say("Jdi na poznámky","Jdi na seznamy");
+  $("mode").lastChild.textContent=say("Jdi na úkoly","Jdi na seznamy");
   const arch=location.hash==="#archive"||(location.hash.startsWith("#a-")&&!!l);
   document.body.classList.toggle("compact",!!l&&!arch);
   $("form").hidden=arch;$("arch").hidden=arch;
   $("back").hidden=!l&&!arch;
   $("help").hidden=!!l||arch;$("mode").hidden=!!l||arch;$("bar").hidden=!l||arch;
-  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Poznámky");
-  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nová poznámka…");
+  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Úkoly");
+  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nový úkol…");
   $("add").disabled=false;
   if(arch){renderArchive(root)}else if(l){
     const items=l.items.filter(i=>!i.archived),n=items.filter(i=>i.done).length;
@@ -449,12 +449,12 @@ function render(){
       t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
     section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?"));
     section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo"));
-    if(!items.length)root.append(empty(say("🥕","📝"),say("Seznam je prázdný. Přidejte první položku.","Poznámka je prázdná. Přidejte první položku.")));
+    if(!items.length)root.append(empty(say("🥕","📝"),say("Seznam je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.")));
   }else{
-    $("title").textContent=say("Nákupní seznamy","Poznámky");
+    $("title").textContent=say("Nákupní seznamy","Úkoly");
     const all=Object.entries(lists).filter(a=>!a[1].archived&&!!a[1].note===notes).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
     const open=all.filter(a=>!a[1].done).length;
-    $("info").textContent=say("Čekající nákupy: ","Aktivní poznámky: ")+open;
+    $("info").textContent=say("Čekající nákupy: ","Aktivní úkoly: ")+open;
     const make=([id,x])=>{
       const its=x.items.filter(i=>!i.archived),n=its.filter(i=>i.done).length;
       return row(id,x.done,x.name,"Založeno "+fmt(x.created,x.done)+" · "+n+"/"+its.length+say(" v\u00a0košíku"," hotovo"),
@@ -463,9 +463,9 @@ function render(){
         ()=>{x.archived=Date.now();persist(id);render()},
         t=>{if(lists[id]){lists[id].name=t;persist(id);render()}});
     };
-    section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní poznámky"));
-    section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové poznámky"));
-    if(!all.length)root.append(empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádná poznámka. Napište název dole a ťukněte na +.")));
+    section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní úkoly"));
+    section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové úkoly"));
+    if(!all.length)root.append(empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +.")));
   }
 }
 // offer to finish the shopping once every item is in the basket
@@ -479,7 +479,7 @@ function askFinish(id,reopen){
   finishTimer=setTimeout(()=>{
     if(view!==id||location.hash!=="#s-"+id||!(reopen?hasOpen(id):allDone(id)))return;
     finishId=id;finishTo=!reopen;
-    $("finishq").textContent=reopen?say("Přesunout nákup mezi čekající?","Přesunout poznámku mezi aktivní?"):say("Přesunout nákup mezi ukončené?","Přesunout poznámku mezi hotové?");
+    $("finishq").textContent=reopen?say("Přesunout nákup mezi čekající?","Přesunout úkol mezi aktivní?"):say("Přesunout nákup mezi ukončené?","Přesunout úkol mezi hotové?");
     $("finish").showModal();
   },750);
 }
@@ -735,7 +735,7 @@ function route(){
 addEventListener("hashchange",route);
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+24+"px")).observe(document.querySelector("header"));
 $("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
-  if(!t){toast(view?"Zadej název položky":say("Zadej název seznamu","Zadej název poznámky"));$("renval").focus();return}
+  if(!t){toast(view?"Zadej název položky":say("Zadej název seznamu","Zadej název úkolu"));$("renval").focus();return}
   $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
 $("renval").oninput=()=>{const t=$("renval");if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g," ");fitName()};
@@ -771,7 +771,7 @@ $("form").onsubmit=e=>{
     $("new").value="";render();$("new").focus();
   }else{
     const id=uid();
-    lists[id]={name:t||say("Nákup ","Poznámka ")+fmt(Date.now()),created:Date.now(),done:false,items:[],...(notes&&{note:true})};
+    lists[id]={name:t||say("Nákup ","Úkol ")+fmt(Date.now()),created:Date.now(),done:false,items:[],...(notes&&{note:true})};
     persist(id);$("new").value="";location.hash="s-"+id;
   }
 };
@@ -829,6 +829,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.50","26.12.2026","Poznámky se přejmenovaly na Úkoly."],
 ["1.49","26.12.2026","Zámek aplikace otiskem prstu (Nastavení, Zámek)."],
 ["1.48","26.12.2026","Stažený instalační soubor má v názvu číslo verze."],
 ["1.47","26.12.2026","Přepínač upozornění na nové verze v Nastavení."],
@@ -848,12 +849,12 @@ const HISTORY=[
 ["1.33","25.12.2026","Nové výchozí nastavení (pro praváky, bez vzoru, modrá, zjednodušený režim) a nová ikona aplikace."],
 ["1.32","25.12.2026","Při přejmenování nejde uložit prázdný název, zobrazí se upozornění."],
 ["1.31","25.12.2026","Tlačítko Zpět na telefonu vrací o obrazovku výš; z hlavní stránky se zeptá, zda aplikaci ukončit."],
-["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na poznámky“."],
+["1.30","25.12.2026","Kratší text přepínacího tlačítka „Jdi na seznamy“, stejné umístění jako u „Jdi na úkoly“."],
 ["1.29","25.12.2026","Opraveno poskakování spodní lišty při zaškrtnutí a odškrtnutí."],
 ["1.28","24.12.2026","Příprava aplikace pro Android (odsazení od systémových lišt)."],
 ["1.27","24.12.2026","Kratší šipka na přepínacím tlačítku a upravené umístění šipky a textu."],
 ["1.26","24.12.2026","Upraveno přepínací tlačítko: text zarovnaný dole s ostatními tlačítky."],
-["1.25","24.12.2026","Přidány Poznámky se stejnými funkcemi jako nákupní seznamy a přepínací tlačítko na hlavní stránce."],
+["1.25","24.12.2026","Přidány Úkoly se stejnými funkcemi jako nákupní seznamy a přepínací tlačítko na hlavní stránce."],
 ["1.24","24.12.2026","U syté bílé barvy je znovu vidět zaškrtávací políčko."],
 ["1.23","24.12.2026","Po odškrtnutí všech položek nabídka ukončení nákupu s animací přesunu; v nastavení prohozená tlačítka levák/pravák."],
 ["1.22","24.12.2026","Tlačítko + se řídí nastavením levák/pravák; upravena nápověda."],
@@ -1063,7 +1064,7 @@ function offerImport(text){
   if(!data){toast("Tohle není záloha z této aplikace");return}
   incoming=data;
   const all=Object.values(data.lists),notesN=all.filter(x=>x.note).length;
-  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN)+", poznámek: "+notesN+" (včetně archivu).";
+  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN)+", úkolů: "+notesN+" (včetně archivu).";
   $("impbox").showModal();
 }
 function doImport(replace){
