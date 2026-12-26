@@ -221,6 +221,9 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 .top #mode span{margin-top:auto}
 .top #mode:active{transform:translateY(2px);box-shadow:none}
 .white .top #mode{border-color:#b9bec6}
+/* dark colours: more see-through top and bottom bars */
+.dark header,.dark #form div{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--accent) 5%,transparent) 55%,color-mix(in srgb,var(--accent) 12%,transparent));-webkit-backdrop-filter:blur(5px) saturate(1.4);backdrop-filter:blur(5px) saturate(1.4);box-shadow:inset 0 2px 2px var(--rim),inset 0 -10px 16px color-mix(in srgb,var(--accent) 22%,transparent),0 3px 0 color-mix(in srgb,var(--accent) 45%,transparent),0 12px 24px color-mix(in srgb,var(--accent) 28%,#0003)}
+.vivid.deep header,.vivid.deep #form div{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 56%,transparent))}
 </style>
 </head>
 <body>
@@ -280,7 +283,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.38<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.39<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -773,6 +776,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.39","26.12.2026","Průhlednější horní a spodní lišta u tmavých barev."],
 ["1.38","26.12.2026","Při přejmenování je vidět celý text na více řádcích."],
 ["1.37","26.12.2026","Nabídka vrácení ukončeného nákupu mezi čekající, když v něm přibude neodškrtnutá nebo nová položka."],
 ["1.36","25.12.2026","Realističtější fotbalový míč na pozadí Sport."],
@@ -882,6 +886,7 @@ function setColor(name){
   setBg(bg);
   const light=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>140;
   document.documentElement.classList.toggle("deep",tone==="vivid"&&!light);
+  document.documentElement.classList.toggle("dark",!light&&!white);
   const st=document.documentElement.style;
   st.setProperty("--accent",c);
   st.setProperty("--accent2",`color-mix(in srgb,${c} 75%,${light?"#fff":"#888"})`);
