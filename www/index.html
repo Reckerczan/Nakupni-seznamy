@@ -882,7 +882,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
-["1.54","26.12.2026","Civic jízda: rychlost až 200 km/h a po 2000 m víc překážek.","Drobná vylepšení."],
+["1.54","26.12.2026","Úprava textů změn."],
 ["1.53","26.12.2026","Skryté hry: Civic jízda.","Drobná vylepšení."],
 ["1.52","26.12.2026","Nová pozadí: Nuly a jedničky a Srdíčka."],
 ["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
@@ -1556,7 +1556,13 @@ const at=(wx,z)=>({s:F/z,x:W/2+(wx+bend(z)-x*.6)*F/z,y:HOR+CAM_H*F/z});
 
 function addRow(z){
   const free=Math.floor(Math.random()*3)-1,others=[-1,0,1].filter(l=>l!==free);
-  const count=Math.random()<(dist>2000?.85:Math.min(.75,.3+dist/2500))?2:1;
+  // after 4000 m some rows bring a car that changes lanes; it indicates first and is done well before it arrives
+  if(dist>4000&&Math.random()<.45){
+    const from=free,to=free===0?others[0]:0,still=[-1,0,1].find(l=>l!==from&&l!==to);
+    things.push({lane:still,z,type:"cone"},{lane:from,to,z,type:"car",color:["#e9ebf0","#2f8f6b","#e0a100"][Math.floor(Math.random()*3)]});
+    return;
+  }
+  const count=Math.random()<(dist>2000?.92:Math.min(.75,.3+dist/2500))?2:1;
   if(Math.random()<.5)others.reverse();
   const color=["#e0a100","#8b93a7","#2f8f6b","#7a4fb5"];
   others.slice(0,count).forEach(l=>things.push({lane:l,z,type:["cone","barrier","truck"][Math.floor(Math.random()*3)],color:color[Math.floor(Math.random()*4)]}));
@@ -1568,9 +1574,12 @@ function update(dt){
   tilt+=((goal-x)*.045-tilt)*Math.min(1,dt*12);
   curveLeft-=dt;if(curveLeft<0){curveLeft=3+Math.random()*4;curveGoal=Math.random()<.3?0:(Math.random()*2-1)}
   curve+=(curveGoal-curve)*Math.min(1,dt*.8);
-  things.forEach(t=>t.z-=step);
+  things.forEach(t=>{
+    t.z-=step;
+    if(t.to!==undefined&&t.z<speed*1.7&&t.lane!==t.to)t.lane+=Math.sign(t.to-t.lane)*Math.min(dt*2,Math.abs(t.to-t.lane));
+  });
   nextRow-=step;
-  if(nextRow<=0){addRow(FAR);const hard=dist>2000;nextRow=Math.max(20,speed*(hard?.85:1.15))+Math.random()*(hard?4:8)}
+  if(nextRow<=0){addRow(FAR);const hard=dist>2000;nextRow=Math.max(20,speed*(hard?.62:1.15))+Math.random()*(hard?3:8)}
   if(things.some(t=>t.z<CAR_Z+1.1&&t.z+step>CAR_Z-1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
   things=things.filter(t=>t.z>2.4);
 }
@@ -1609,6 +1618,14 @@ function drawThing(t){
   }else if(t.type==="barrier"){
     rect(ctx,"#555",-75,-55,14,55);rect(ctx,"#555",61,-55,14,55);rect(ctx,"#fff",-90,-105,180,55,6);
     for(let i=-90;i<80;i+=50)shape(ctx,"#d6373c",[[i,-50],[i+25,-105],[i+50,-105],[i+25,-50]]);
+  }else if(t.type==="car"){
+    both(s=>rect(ctx,"#111",s*62-18,-38,36,38,8));
+    shape(ctx,t.color,[[-70,-80],[-48,-138,0,-138],[48,-138,70,-80]]);shape(ctx,"#1b2636",[[-56,-84],[-40,-124,0,-124],[40,-124,56,-84]]);
+    rect(ctx,t.color,-88,-88,176,66,16);rect(ctx,"#14161d",-82,-40,164,18,6);
+    both(s=>rect(ctx,"#e8170f",s*62-18,-76,36,14,4));
+    // the indicator blinks on the side the car is heading to
+    const side=Math.sign(t.to-t.lane);
+    if(side&&Math.floor(performance.now()/160)%2){rect(ctx,"#ffb100",side*76-17,-62,34,20,5);rect(ctx,"#ffb10055",side*76-30,-72,60,40,14)}
   }else{
     both(s=>rect(ctx,"#111",s*65-18,-40,36,40,8));rect(ctx,t.color,-90,-185,180,160,10);
     rect(ctx,"#0004",-76,-170,152,112,4);rect(ctx,"#0006",-2,-170,4,112);both(s=>rect(ctx,"#ff453a",s*66-14,-46,28,13,3));
