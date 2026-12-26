@@ -38,6 +38,7 @@ input[type=checkbox]:checked::after{content:"";width:7px;height:14px;border:soli
 h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:20px 4px 8px}
 .empty{text-align:center;color:var(--mute);padding:48px 20px}
 .empty b{display:block;font-size:3rem}
+.basket{width:1.25em;height:1.25em;vertical-align:-.25em}
 #form{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));background:var(--bg);border-top:1px solid var(--line)}
 #form div{max-width:532px;margin:0 auto;display:flex;gap:10px}
 #new{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;outline-color:var(--accent)}
@@ -290,7 +291,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <p>Pomůže vám připravit si nákup doma a v&nbsp;obchodě si pohodlně odškrtávat, co už máte v&nbsp;košíku. Na nic tak nezapomenete.</p>
 <p>Děkujeme, že jste si ji vybrali.</p>
 <h4>🔁 Nákupy a poznámky</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Poznámkami. Poznámky fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
-<h4>🧺 Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
+<h4><svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
 <h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup.</p>
 <h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
@@ -301,7 +302,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty v&nbsp;košíku.</p>
 <h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i poznámky do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.42<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.43<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="histbox"><h3>Historie změn</h3><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
@@ -388,7 +389,8 @@ function section(root,rows,title){
   if(title)root.append(el("h2","",title));
   const u=el("ul");u.append(...rows);root.append(u);
 }
-function empty(icon,text){const d=el("div","empty");d.append(el("b","",icon),el("span","",text));return d}
+const BASKET='<svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function empty(icon,text){const d=el("div","empty"),b=el("b");if(icon===BASKET)b.innerHTML=icon;else b.textContent=icon;d.append(b,el("span","",text));return d}
 
 function render(){
   if(!ready||drag?.on||moving)return;
@@ -432,7 +434,7 @@ function render(){
     };
     section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní poznámky"));
     section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové poznámky"));
-    if(!all.length)root.append(empty(say("🧺","📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádná poznámka. Napište název dole a ťukněte na +.")));
+    if(!all.length)root.append(empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádná poznámka. Napište název dole a ťukněte na +.")));
   }
 }
 // offer to finish the shopping once every item is in the basket
@@ -795,6 +797,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Secret change history (10 taps on the help title).
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
+["1.43","26.12.2026","Nový obrázek nákupního košíku."],
 ["1.42","26.12.2026","Export a import dat (Nastavení, Záloha)."],
 ["1.41","26.12.2026","Zkrácená nápověda k odškrtávání."],
 ["1.40","26.12.2026","Nové pořadí velikostí písma v nastavení."],
