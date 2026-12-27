@@ -248,6 +248,9 @@ html.locked body>*:not(#lock){visibility:hidden}
 #game .cars button{flex:1;margin:0;background:#262d42;border:3px solid transparent;border-radius:14px;color:#fff;padding:8px 4px}
 #game .cars button[aria-pressed=true]{border-color:#ffd23f}
 #game .cars canvas{width:100%;display:block}
+/* four vehicles: two in a row */
+#game #g-pick .cars{display:grid;grid-template-columns:1fr 1fr}
+#game #g-pick .cars canvas{width:100%;height:68px;object-fit:contain}
 #game .go,#game .other{width:100%;margin:6px 0 0;padding:13px;border:0;border-radius:14px;color:#fff;background:#323a52}
 #game .go{background:#2e9e4f;font-weight:700;font-size:1.1rem}
 #g-exit{position:absolute;right:12px;top:72px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:#000a;color:#fff;font-size:1.2rem;z-index:2}
@@ -388,6 +391,7 @@ html.locked body>*:not(#lock){visibility:hidden}
       <button data-car="eg" aria-pressed="true"><canvas width="480" height="360"></canvas>Civic 5. generace</button>
       <button data-car="fl" aria-pressed="false"><canvas width="480" height="360"></canvas>Civic 11. generace</button>
       <button data-car="tahac" aria-pressed="false"><canvas width="480" height="360"></canvas>Tahač</button>
+      <button data-car="sedan" aria-pressed="false"><canvas width="480" height="360"></canvas>A 220</button>
     </div>
     <small>Liší se jen vzhledem, jezdí stejně.</small>
   </div>
@@ -1560,6 +1564,41 @@ function drawCar(c,type){
     // number plate in the holder on the left fender
     c.save();c.translate((303-617)*.231,(988-1110)*.231);c.scale(.66,.66);plate(c,-9,"S.A.D.");c.restore();
     return;
+  }
+  if(type==="sedan"){// white four door saloon, proportions taken from a photo; drawn in the photo's own pixels
+    c.save();c.scale(.253,.253);c.translate(-443,-628);
+    both(s=>{const x=443+s*335;rect(c,paint(c,480,628,["#23252b","#101115","#050507"]),x-55,470,110,158,30);for(const d of[-28,-4,20])stroke(c,"#33363f",5,`M${x+d} 575L${x+d+4} 620`);
+      fill(c,"#14161b",`M${443+s*300} 188Q${443+s*336} 184 ${443+s*326} 210L${443+s*306} 214Z`)});
+    // body: rounded roof, broad shoulders and hips
+    fill(c,paint(c,45,560,["#ffffff","#eceef1","#d6d9de","#c3c7ce"]),"M232 52Q300 40 443 40Q586 40 654 52Q700 110 735 165Q790 215 805 280Q838 340 836 420L832 500Q820 545 780 560L660 575L226 575L106 560Q66 545 54 500L50 420Q48 340 81 280Q96 215 151 165Q186 110 232 52Z");
+    both(s=>stroke(c,"#15161b",12,`M${443+s*212} 56Q${443+s*255} 100 ${443+s*288} 160`));
+    // rear window with head rests, mirror and the third brake lamp
+    c.save();const w=new Path2D("M236 76Q340 66 443 66Q546 66 650 76Q680 110 702 168Q560 160 443 160Q326 160 184 168Q206 110 236 76Z");c.fillStyle=paint(c,66,168,["#3a4350","#14171d","#08090c"]);c.fill(w);c.clip(w);
+    rect(c,"#7f8c9c66",262,112,362,60,14);for(const x of[262,532])rect(c,"#111318",x,118,90,60,18);rect(c,"#b9c1cc",402,118,74,22,8);c.restore();
+    rect(c,"#8a1014",366,74,150,9,4);
+    // boot lid crease and lines
+    stroke(c,"#ffffff",4,"M172 190Q443 176 714 190");stroke(c,"#aeb2ba",4,"M165 172Q140 230 150 300L210 345Q250 372 300 378L586 378Q636 372 676 345L736 300Q746 230 721 172");
+    stroke(c,"#b9bdc5",3,"M58 372Q120 352 170 362M828 372Q766 352 716 362");
+    // tail lamps
+    both(s=>{const X=v=>443+s*(v-443);
+      fill(c,"#2a0507",`M${X(604)} 262Q${X(690)} 244 ${X(780)} 232Q${X(804)} 262 ${X(806)} 318L${X(798)} 322L${X(700)} 308L${X(598)} 290Z`);
+      fill(c,paint(c,236,320,["#8d0f12","#c4161a","#59070a"]),`M${X(610)} 264Q${X(690)} 249 ${X(776)} 237Q${X(798)} 266 ${X(801)} 316L${X(704)} 302L${X(603)} 287Z`);
+      stroke(c,"#ff7a55",9,`M${X(634)} 272L${X(712)} 262Q${X(724)} 262 ${X(718)} 284`);stroke(c,"#ff7a55",9,`M${X(726)} 260L${X(764)} 252Q${X(788)} 272 ${X(786)} 298`);
+      stroke(c,"#ffb4a066",3,`M${X(624)} 292L${X(794)} 312`);stroke(c,"#2a0507",4,`M${X(712)} 248L${X(700)} 305`);
+      rect(c,"#9d1418",s<0?104:668,394,114,13,6);
+    });
+    // lettering and the number plate
+    c.textAlign="center";c.textBaseline="middle";c.fillStyle="#565b66";c.font="bold 22px system-ui,sans-serif";c.fillText("A 220",264,236);c.fillText("M E R C E D E S",443,228);
+    rect(c,"#b9bdc5",352,252,182,100,14);rect(c,"#15161b",362,260,162,84,8);rect(c,"#fff",370,272,146,58,6);rect(c,"#1e46b4",370,272,18,58,4);
+    c.fillStyle="#fff";c.font="bold 9px system-ui,sans-serif";c.fillText("CZ",379,320);
+    c.fillStyle="#14161d";c.font="bold 33px 'Arial Narrow',system-ui,sans-serif";c.fillText("Mišulka",452,303,116);
+    // black diffuser, silver strip and the two exhaust frames
+    fill(c,"#14161b","M112 490Q150 478 250 482L636 482Q736 478 774 490L790 535Q760 570 680 572L206 572Q126 570 96 535Z");
+    stroke(c,"#e3e6ec",7,"M262 508L624 508");rect(c,"#22242b",250,530,386,42,10);
+    both(s=>{const X=v=>443+s*(v-443);const d=`M${X(636)} 510L${X(736)} 514Q${X(758)} 520 ${X(752)} 536Q${X(744)} 546 ${X(728)} 546L${X(666)} 542Z`;
+      fill(c,"#050608",d);stroke(c,"#e9ecf2",9,d)});
+    rect(c,"#c8ccd3",654,456,34,34,6);
+    c.restore();return;
   }
   if(type==="eg"){// 1991-95 three door hatchback, proportions taken from a photo of the real car
     // tyres lean in at the top and stick out under the bumper
