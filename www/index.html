@@ -57,6 +57,8 @@ dialog button[aria-pressed=true]{border-color:var(--accent);background:var(--acc
 dialog h3+button{margin-top:0}
 #textval{width:100%;font:.8rem monospace;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;resize:none}
 #settings button[hidden]{display:none}
+/* same room above and below as the help window, clear of the status and navigation bars */
+#settings{max-height:85vh}
 .ren{width:40px;height:40px;flex:none;display:grid;place-content:center;border-radius:12px;background:#8882;margin-right:-8px}
 .ren svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #rename{width:min(380px,92vw)}
@@ -380,7 +382,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.61<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.62<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -928,6 +930,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.62","27.12.2026","Větší odsazení okna Nastavení od okrajů."],
 ["1.61","27.12.2026","Úprava textů."],
 ["1.60","27.12.2026","Drobná vylepšení."],
 ["1.59","27.12.2026","Plynulejší rolování s pozadím Nuly a jedničky."],
