@@ -279,13 +279,13 @@ html.locked body>*:not(#lock){visibility:hidden}
 <div id="simples"><button data-simple="on">Zapnuto</button><button data-simple="off">Vypnuto</button></div>
 </div></details>
 <details name="set"><summary>💾 Záloha</summary><div class="body">
-<p style="width:100%">Ruční záloha:</p>
+<p style="width:100%"><b>Ruční záloha:</b></p>
 <button id="export">Exportovat</button>
 <button id="import">Importovat ze souboru</button>
 <button id="paste">Importovat z textu</button>
 <button id="undo" hidden>Vrátit stav před importem</button>
 <input type="file" id="impfile" hidden>
-<p style="width:100%">Automatická záloha na Google Disk:</p>
+<p style="width:100%"><b>Automatická záloha na Google Disk:</b></p>
 <button data-drive="on">Zapnuto</button>
 <button data-drive="off">Vypnuto</button>
 <button id="drivenow">Zálohovat teď</button>
@@ -884,7 +884,7 @@ $("help").onclick=()=>{$("year").textContent=new Date().getFullYear();$("helpbox
 // Every update adds one line here, newest first, and raises "verze:" in the help.
 const HISTORY=[
 ["1.54","26.12.2026","Úprava textů."],
-["1.53","26.12.2026","Skryté hry: Civic jízda.","Drobná vylepšení."],
+["1.53","26.12.2026","Úprava nápovědy.","Drobná vylepšení."],
 ["1.52","26.12.2026","Nová pozadí: Nuly a jedničky a Srdíčka."],
 ["1.51","26.12.2026","Automatická záloha na Google Disk a obnovení ze zálohy."],
 ["1.50","26.12.2026","Poznámky se přejmenovaly na Úkoly."],
@@ -1642,11 +1642,19 @@ function draw(){
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(k,k);ctx.rotate(tilt);drawCar(ctx,car);ctx.restore();
   far.filter(t=>t.z<CAR_Z).forEach(drawThing);
   if(state!=="menu"){
-    ctx.fillStyle="#0007";ctx.beginPath();ctx.roundRect(12,12,W-80,44,14);ctx.fill();
-    ctx.fillStyle="#fff";ctx.font="bold 18px system-ui,sans-serif";ctx.textBaseline="middle";
-    ctx.textAlign="left";ctx.fillText(Math.floor(dist)+" m",26,35);
-    ctx.textAlign="center";ctx.fillText(Math.round(speed*3.6)+" km/h",(W-56)/2,35);
-    ctx.textAlign="right";ctx.fillText("🏆 "+best,W-82,35);
+    // the record speed follows from the distance, as the car always speeds up the same way
+    const top=Math.min(200,Math.round(3.6*Math.sqrt((50/3.6)**2+2*.56*best)));
+    ctx.fillStyle="#0007";ctx.beginPath();ctx.roundRect(12,12,W-80,60,14);ctx.fill();
+    ctx.textBaseline="middle";
+    const row=(y,color,m,v)=>{
+      ctx.fillStyle=color;ctx.textAlign="right";
+      ctx.fillText(m+" m",W-164,y);ctx.fillText(v+" km/h",W-80,y);
+    };
+    ctx.font="bold 15px system-ui,sans-serif";
+    row(29,"#ffd75e",best,best?top:0);
+    row(55,"#fff",Math.floor(dist),Math.round(speed*3.6));
+    ctx.textAlign="left";ctx.fillStyle="#ffd75e";ctx.fillText("Rekord",24,29);
+    ctx.fillStyle="#fff";ctx.fillText("Teď",24,55);
   }
 }
 function frame(now){
