@@ -377,7 +377,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.59<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.60<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -387,6 +387,7 @@ html.locked body>*:not(#lock){visibility:hidden}
     <div class="cars">
       <button data-car="eg" aria-pressed="true"><canvas width="480" height="360"></canvas>Civic 5. generace</button>
       <button data-car="fl" aria-pressed="false"><canvas width="480" height="360"></canvas>Civic 11. generace</button>
+      <button data-car="tahac" aria-pressed="false"><canvas width="480" height="360"></canvas>Tahač</button>
     </div>
     <small>Liší se jen vzhledem, jezdí stejně.</small>
   </div>
@@ -923,6 +924,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.60","27.12.2026","Skryté hry: nové vozidlo tahač.","Drobná vylepšení."],
 ["1.59","27.12.2026","Plynulejší rolování s pozadím Nuly a jedničky."],
 ["1.58","27.12.2026","Ikona košíku ve statistikách."],
 ["1.57","27.12.2026","Úprava textů v nastavení."],
@@ -1481,7 +1483,7 @@ function shape(c,color,pts){c.fillStyle=color;c.beginPath();pts.forEach((p,i)=>p
 function rect(c,color,x,y,w,h,r=0){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 const both=f=>[1,-1].forEach(f);
 
-/* ---- the two cars seen from behind; 200 units wide, standing on y=0 ---- */
+/* ---- the vehicles seen from behind; 200 units wide, standing on y=0 ---- */
 function paint(c,y0,y1,stops){const g=c.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
 function line(c,color,w,pts){c.strokeStyle=color;c.lineWidth=w;c.lineCap="round";c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>p.length===4?c.quadraticCurveTo(...p):i?c.lineTo(...p):c.moveTo(...p));c.stroke()}
 function oval(c,color,x,y,rx,ry){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()}
@@ -1511,6 +1513,53 @@ function glass(c,d,y0,y1){
 function drawCar(c,type){
   const shade=c.createRadialGradient(0,-3,10,0,-3,120);shade.addColorStop(0,"#000b");shade.addColorStop(1,"#0000");
   c.save();c.scale(1,.2);oval(c,shade,0,-15,124,75);c.restore();
+  if(type==="tahac"){// tractor unit without a trailer, proportions taken from a photo; drawn in the photo's own pixels
+    c.save();c.scale(.231,.231);c.translate(-617,-1110);
+    // mirrors behind the cab edges
+    both(s=>{const x=617+s*322;rect(c,"#0d0f14",x-22,312,44,130,14);rect(c,"#8fa6c4",x-13,324,26,66,8);rect(c,"#8fa6c4",x-13,398,26,32,6)});
+    // high roof and the rear wall with its pressed panels
+    fill(c,paint(c,60,240,["#e3434b","#c81e2a","#b5141f"]),"M322 240L332 160Q345 80 380 62Q420 54 617 54Q820 54 852 66Q880 90 888 160L893 240Z");
+    stroke(c,"#8c0e17",5,"M455 58L464 232M762 58L752 232");stroke(c,"#f0767c",3,"M462 60L471 232M769 60L759 232");
+    fill(c,paint(c,236,720,["#cc222e","#bd1824","#96101a"]),"M322 236L895 236L908 420L906 640L916 718L870 728L850 630L760 640L730 540L495 540L470 640L345 640L330 728L298 718L310 560L314 380Z");
+    stroke(c,"#7d0b13",5,"M322 236L895 236");
+    for(const[x,y,w,h]of[[474,260,264,92],[776,260,90,94]]){rect(c,"#00000014",x,y,w,h,14);c.strokeStyle="#7d0b13";c.lineWidth=4;c.beginPath();c.roundRect(x,y,w,h,14);c.stroke()}
+    for(const y of[388,420,452]){stroke(c,"#e8535a",10,`M470 ${y}H750M780 ${y}H868`);stroke(c,"#8c0e17",5,`M470 ${y+9}H750M780 ${y+9}H868`)}
+    stroke(c,"#e8535a",10,"M782 516H866M782 534H866");
+    rect(c,"#15161b",488,360,52,18,5);rect(c,"#15161b",678,360,52,18,5);rect(c,"#e9ebf0",810,580,30,18,3);rect(c,"#e9ebf0",450,588,18,26,3);
+    // black side panel with slots and the grab rail
+    fill(c,"#1b1d22","M318 296Q330 278 398 278L404 540L440 640L440 718L322 724L312 640L316 540Z");
+    for(const y of[345,440,535])stroke(c,"#05060a",22,`M372 ${y-35}Q338 ${y-30} 340 ${y+25}`);
+    stroke(c,"#2b2e36",12,"M322 722L398 545Q406 532 424 532L452 536Q466 540 466 560L478 700");
+    // recess with air hoses and coiled cables
+    fill(c,"#101116","M495 540L730 540L760 640L860 630L898 718L760 740L345 740L345 660L470 640Z");
+    for(const x of[528,668])for(let i=0;i<11;i++){c.strokeStyle="#343844";c.lineWidth=8;c.beginPath();c.ellipse(x+Math.sin(i/10*3)*14,590+i*10,23,9,.2,0,7);c.stroke()}
+    stroke(c,"#2e313b",13,"M572 545Q556 640 562 700M634 545Q640 640 628 700");
+    for(const x of[532,578,636,664])rect(c,"#b9bfca",x-7,524,14,24,4);
+    // inner wheels and the axle under the frame
+    both(s=>rect(c,"#08090c",617+s*205-45,800,90,300,22));
+    rect(c,"#17181d",440,905,354,95,30);oval(c,"#23252c",620,975,82,70);oval(c,"#2d3039",620,955,48,40);
+    rect(c,"#111217",455,915,90,120,30);rect(c,"#111217",700,915,80,120,30);
+    // fifth wheel on its mount, then the rear crossmember with three holes
+    rect(c,"#15161b",478,735,270,75,8);stroke(c,"#2c2f37",16,"M490 790H735");
+    oval(c,"#1c1d22",617,728,155,30);oval(c,paint(c,700,745,["#8a7f72","#4a433b"]),617,720,152,21);fill(c,"#14151a","M596 742L610 712L626 712L642 742Z");
+    rect(c,"#4a1a20",490,795,265,115,8);rect(c,"#17181d",500,830,248,75,6);
+    for(const x of[552,622,692]){oval(c,"#050608",x,870,20,20);stroke(c,"#3a3e49",4,`M${x-14} 884Q${x} 896 ${x+16} 880`)}
+    stroke(c,"#1b1d22",16,"M395 850Q440 830 492 842M756 840Q800 850 845 852");
+    rect(c,paint(c,848,922,["#ffd21f","#d9a400"]),394,848,94,74,8);stroke(c,"#8a6800",4,"M400 868H482M400 896H482");
+    // grey fenders, tail lamps and mud flaps
+    both(s=>{const x=s<0?185:800;
+      fill(c,paint(c,748,1030,["#6a6e78","#4c505a","#34373f"]),s<0?"M188 1030L204 800Q212 752 260 748L420 750Q438 756 436 790L432 850L392 858L390 910L430 930L430 1030Z":"M1046 1030L1032 800Q1024 754 978 752L816 756Q798 762 798 794L806 1030Z");
+      stroke(c,"#2a2d34",5,s<0?"M225 835H428":"M808 838H1024");
+      for(const bx of s<0?[244,374]:[862,992])rect(c,"#1d1f25",bx-9,795,18,44,4);
+      rect(c,"#181a1f",x,1018,246,84,8);for(let i=30;i<240;i+=42)stroke(c,"#2b2e35",5,`M${x+i} 1030l${s*8} 62`);
+    });
+    for(const x of[208,894]){rect(c,"#14151a",x-5,883,142,64,10);rect(c,paint(c,888,942,["#ff4a3d","#b80f0c"]),x,888,132,54,8);
+      fill(c,"#f2f4f8",x<600?"M218 896L256 912L300 936L222 934Z":"M1018 896L980 912L956 938L1014 936Z")}
+    c.restore();
+    // number plate in the holder on the left fender
+    c.save();c.translate((303-617)*.231,(988-1110)*.231);c.scale(.66,.66);plate(c,-9,"S.A.D.");c.restore();
+    return;
+  }
   if(type==="eg"){// 1991-95 three door hatchback, proportions taken from a photo of the real car
     // tyres lean in at the top and stick out under the bumper
     both(s=>{fill(c,paint(c,-44,0,["#23252b","#101115","#050507"]),`M${s*98} -44Q${s*105} -30 ${s*105} -8Q${s*105} 0 ${s*97} 0L${s*76} 0Q${s*71} -2 ${s*72} -12L${s*76} -44Z`);for(const x of[79,86,93])stroke(c,"#33363f",1.3,`M${s*x} -12L${s*(x+1)} -2`)});
@@ -1594,7 +1643,7 @@ function drawCar(c,type){
   }
 }
 box.querySelectorAll("[data-car]").forEach(b=>{
-  const c=b.querySelector("canvas").getContext("2d");c.translate(240,335);c.scale(2.1,2.1);drawCar(c,b.dataset.car);
+  const c=b.querySelector("canvas").getContext("2d");c.translate(240,335);const k=b.dataset.car==="tahac"?1.3:2.1;c.scale(k,k);drawCar(c,b.dataset.car);
   b.setAttribute("aria-pressed",b.dataset.car===car);
   b.onclick=()=>{car=b.dataset.car;save("nakup-civic-car",car);box.querySelectorAll("[data-car]").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 });
