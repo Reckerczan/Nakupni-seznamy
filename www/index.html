@@ -1603,43 +1603,51 @@ function drawCar(c,type){
     rect(c,"#c8ccd3",654,456,34,34,6);
     c.restore();return;
   }
-  if(type==="eg"){// 1991-95 three door hatchback, proportions taken from a photo of the real car
-    // tyres lean in at the top and stick out under the bumper
-    both(s=>{fill(c,paint(c,-44,0,["#23252b","#101115","#050507"]),`M${s*98} -44Q${s*105} -30 ${s*105} -8Q${s*105} 0 ${s*97} 0L${s*76} 0Q${s*71} -2 ${s*72} -12L${s*76} -44Z`);for(const x of[79,86,93])stroke(c,"#33363f",1.3,`M${s*x} -12L${s*(x+1)} -2`)});
-    rect(c,"#0a0a0d",-72,-26,144,13,4);
-    // upper body: rounded roof, pillars widening down to the hips
-    fill(c,paint(c,-139,-55,["#f4565a","#e2303a","#cf222c"]),"M-99 -55L-97 -70Q-93 -86 -85 -95L-66 -125Q-59 -137 -40 -138Q0 -140 40 -138Q59 -137 66 -125L85 -95Q93 -86 97 -70L99 -55Z");
-    stroke(c,"#ffffff66",1.4,"M-82 -95L-65 -124Q-58 -135 -40 -136M82 -95L65 -124Q58 -135 40 -136");
-    // the big rear window in its black frame, with the dark spoiler along the top
+  if(type==="eg"){// 1991-95 three door hatchback in its tuned two tone paint, proportions taken from a photo of the real car
+    // wider black wheels
+    both(s=>{fill(c,paint(c,-44,0,["#23252b","#101115","#050507"]),`M${s*97} -44Q${s*106} -30 ${s*106} -8Q${s*106} 0 ${s*98} 0L${s*72} 0Q${s*67} -2 ${s*68} -12L${s*73} -44Z`);for(const x of[76,84,92])stroke(c,"#33363f",1.3,`M${s*x} -12L${s*(x+1)} -2`)});
+    rect(c,"#0a0a0d",-68,-26,136,13,4);
+    // red mirrors peeking out at the sides
+    both(s=>{fill(c,"#c4141f",`M${s*84} -103Q${s*104} -108 ${s*107} -99Q${s*106} -91 ${s*92} -92Z`);stroke(c,"#111216",2,`M${s*92} -93Q${s*103} -92 ${s*106} -96`)});
+    // body: red on top, black below the belt line
+    const body=new Path2D("M-99 -55L-97 -70Q-93 -86 -85 -95L-66 -125Q-59 -137 -40 -138Q0 -140 40 -138Q59 -137 66 -125L85 -95Q93 -86 97 -70L99 -55Z");
+    c.fillStyle=paint(c,-139,-89,["#e8333c","#c9141f","#a80f19"]);c.fill(body);
+    c.save();c.clip(body);rect(c,paint(c,-89,-55,["#26282f","#0e0f13","#17181e"]),-102,-89,204,36);
+    stroke(c,"#e9ebf0",2.2,"M-100 -88Q-60 -91 0 -91Q60 -91 100 -88");c.restore();
+    stroke(c,"#ffffff55",1.4,"M-82 -95L-65 -124Q-58 -135 -40 -136M82 -95L65 -124Q58 -135 40 -136");
+    // rear window in its black frame
     fill(c,"#0b0c10","M-81 -93L-62 -124Q-55 -133 -42 -134Q0 -137 42 -134Q55 -133 62 -124L81 -93Q78 -91 72 -91L-72 -91Q-78 -91 -81 -93Z");
     glass(c,"M-77 -95L-61 -119Q-55 -124 -44 -124Q0 -126 44 -124Q55 -124 61 -119L77 -95Q75 -93 70 -93L-70 -93Q-75 -93 -77 -95Z",-126,-93);
-    fill(c,"#111216","M-63 -125Q-55 -137 -40 -137Q0 -140 40 -137Q55 -137 63 -125Q30 -123 0 -123Q-30 -123 -63 -125Z");
+    // big roof spoiler with a red upper edge
+    fill(c,"#c9141f","M-66 -128Q-60 -146 -42 -146Q0 -150 42 -146Q60 -146 66 -128Q58 -138 42 -139Q0 -143 -42 -139Q-58 -138 -66 -128Z");
+    fill(c,paint(c,-143,-122,["#2b2d35","#08090c"]),"M-66 -128Q-58 -141 -42 -142Q0 -146 42 -142Q58 -141 66 -128L60 -123Q40 -121 0 -121Q-40 -121 -60 -123Z");
+    rect(c,"#e8333c",-9,-141,18,2.4,1);
     c.textAlign="center";c.textBaseline="middle";
-    // wiper with its pivot just right of the middle
-    stroke(c,"#050507",2.4,"M-40 -105L-4 -104");stroke(c,"#050507",1.8,"M-24 -102.5L-1 -101");stroke(c,"#8e939e",.8,"M-14 -106L-3 -105");oval(c,"#15161b",0,-101,3.2,2.8);oval(c,"#15161b",-15,-97,1.6,2.6);
+    // wiper
+    stroke(c,"#050507",2.4,"M-30 -104L6 -103");stroke(c,"#050507",1.8,"M-14 -101.5L9 -100");stroke(c,"#8e939e",.8,"M-4 -105L7 -104");oval(c,"#15161b",10,-100,3.2,2.8);
     // tailgate seam
-    stroke(c,"#7c0d14",1.2,"M-71 -91L-72 -65Q-71 -58 -63 -57Q0 -55 63 -57Q71 -58 72 -65L71 -91");
-    // lamps: outer unit amber over red, inner unit red with a smoked clear window
+    stroke(c,"#4a4d57",1,"M-71 -90L-72 -65Q-71 -58 -63 -57Q0 -55 63 -57Q71 -58 72 -65L71 -90");
+    // darkened lamps
     both(s=>{
-      fill(c,"#4a060b",`M${s*73} -84L${s*91} -84Q${s*95} -83 ${s*96} -76L${s*97} -67Q${s*96} -64 ${s*92} -64L${s*73} -64Z`);
-      fill(c,paint(c,-83,-75,["#ffc766","#e07a10"]),`M${s*74} -83L${s*90} -83Q${s*93} -82 ${s*94} -75L${s*74} -75Z`);
-      fill(c,paint(c,-75,-65,["#d91a1a","#8a0a0c"]),`M${s*74} -74.5L${s*94.5} -74.5L${s*95.5} -67Q${s*95} -65 ${s*92} -65L${s*74} -65Z`);
-      fill(c,"#4a060b",`M${s*46} -76Q${s*46} -83 ${s*54} -83L${s*71} -83L${s*71} -64L${s*52} -64Q${s*45} -66 ${s*46} -76Z`);
-      fill(c,paint(c,-82,-65,["#d5232a","#8a0a10"]),`M${s*47} -76Q${s*47} -82 ${s*54} -82L${s*70} -82L${s*70} -65L${s*53} -65Q${s*47} -67 ${s*47} -76Z`);
-      rect(c,paint(c,-80,-74,["#dfe3ea","#8c8f9a"]),s*59-9,-80,18,7,3.5);
-      stroke(c,"#ffffff80",.8,`M${s<0?-89:78} -81h11M${s<0?-66:52} -71h14`);
+      fill(c,"#2a0407",`M${s*73} -84L${s*91} -84Q${s*95} -83 ${s*96} -76L${s*97} -67Q${s*96} -64 ${s*92} -64L${s*73} -64Z`);
+      fill(c,paint(c,-83,-75,["#c2601c","#8a2e0a"]),`M${s*74} -83L${s*90} -83Q${s*93} -82 ${s*94} -75L${s*74} -75Z`);
+      fill(c,paint(c,-75,-65,["#a81214","#62070a"]),`M${s*74} -74.5L${s*94.5} -74.5L${s*95.5} -67Q${s*95} -65 ${s*92} -65L${s*74} -65Z`);
+      fill(c,"#2a0407",`M${s*46} -76Q${s*46} -83 ${s*54} -83L${s*71} -83L${s*71} -64L${s*52} -64Q${s*45} -66 ${s*46} -76Z`);
+      fill(c,paint(c,-82,-65,["#b0161d","#68060a"]),`M${s*47} -76Q${s*47} -82 ${s*54} -82L${s*70} -82L${s*70} -65L${s*53} -65Q${s*47} -67 ${s*47} -76Z`);
+      rect(c,paint(c,-80,-74,["#d5d7de","#85878f"]),s*59-9,-80,18,7,3.5);
+      stroke(c,"#ffffff66",.8,`M${s<0?-89:78} -81h11M${s<0?-66:52} -71h14`);
     });
-    oval(c,"#d8dbe2",40,-80,1.8,1.8);oval(c,"#4a4d57",40,-80,.8,.8);
-    // recess and registration plate between the lamps
-    rect(c,"#8f111966",-37,-83,74,21,3);rect(c,paint(c,-80,-66,["#ffffff","#dde1e8"]),-32,-79.5,64,13.5,1.5);
-    rect(c,"#1e46b4",-32,-79.5,7,13.5,1);c.fillStyle="#fff";c.font="bold 3.6px system-ui,sans-serif";c.fillText("CZ",-28.5,-69);
-    c.fillStyle="#14161d";c.font="bold 10.5px 'Arial Narrow',system-ui,sans-serif";c.fillText("SEJKO",3.5,-72.5,52);
-    c.fillStyle="#eef1f8";c.font="bold 7px system-ui,sans-serif";c.fillText("H O N D A",0,-87);
-    // large smooth bumper in body colour
-    fill(c,paint(c,-58,-16,["#e8353f","#f4525a","#dc2b35","#a9141d","#7d0c13"]),"M-97 -56Q0 -59 97 -56Q100 -53 100 -46L99 -25Q97 -18 88 -18Q60 -14 40 -16L-86 -17Q-97 -18 -99 -26L-100 -46Q-100 -53 -97 -56Z");
-    stroke(c,"#ffffff55",2,"M-93 -48Q0 -51 93 -48");stroke(c,"#7c0d1466",1,"M-95 -56Q0 -59 95 -56");
-    // twin exhaust tips
-    for(const x of[50,62]){oval(c,paint(c,-21,-8,["#f2f4f8","#777d8a","#c8ccd5"]),x,-14.5,5.8,6);oval(c,"#08090c",x,-14.5,4,4.3)}
+    // framed panel with the big white model name
+    rect(c,"#0a0b0e",-40,-85,80,24,6);c.strokeStyle="#40434d";c.lineWidth=1;c.beginPath();c.roundRect(-40,-85,80,24,6);c.stroke();
+    c.fillStyle="#fff";c.font="900 17px system-ui,sans-serif";c.save();c.translate(0,-72.5);c.scale(1.18,1);c.fillText("CIVIC",0,0,58);c.restore();
+    // black tuning bumper with vents, silver blades and the plate tray
+    fill(c,paint(c,-58,-14,["#2a2c34","#1a1b21","#0c0d11","#050608"]),"M-97 -56Q0 -59 97 -56Q100 -53 100 -46L99 -22Q97 -13 86 -13L66 -15L56 -26L-56 -26L-66 -15L-86 -13Q-97 -14 -99 -22L-100 -46Q-100 -53 -97 -56Z");
+    stroke(c,"#ffffff40",1.6,"M-93 -49Q0 -52 93 -49");
+    both(s=>{fill(c,paint(c,-31,-22,["#c9ccd4","#6d717c"]),`M${s*42} -30L${s*88} -31Q${s*93} -27 ${s*86} -23L${s*46} -22Z`);stroke(c,"#050507",2.2,`M${s*91} -43L${s*84} -34M${s*96} -40L${s*90} -32`)});
+    rect(c,"#050608",-38,-45,82,25,4);plate(c,-41,"SEJKO");c.fillStyle="#fff";c.font="bold 3.8px system-ui,sans-serif";c.fillText("CZ",-27,-27);
+    c.fillStyle="#eef1f8";c.font="bold 6.6px system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("YOKOHAMA",-67,-43);
+    // one big exhaust pipe
+    oval(c,paint(c,-28,-6,["#f2f4f8","#6d737f","#b9bdc6"]),63,-17,11,11);oval(c,"#25272e",63,-17,8.4,8.4);oval(c,"#050608",63,-16,6,6);
   }else{// 2021+ five door fastback, proportions taken from a photo of the real car
     both(s=>{rect(c,paint(c,-44,0,["#23252b","#101115","#050507"]),s*88-15,-44,30,44,7);for(const x of[80,87,94])stroke(c,"#33363f",1.3,`M${s*x} -11v9`)});
     rect(c,"#0a0a0d",-74,-28,148,13,4);stroke(c,"#3a3d45",3,"M-52 -18Q-40 -22 0 -20Q40 -22 52 -18");
