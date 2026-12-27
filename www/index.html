@@ -377,7 +377,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.57<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.58<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -907,8 +907,9 @@ function showStats(){
   for(const note of[true,false]){
     const own=all.filter(x=>!!x.note===note);
     const items=own.flatMap(x=>x.items.map(i=>({done:i.done,archived:i.archived||x.archived})));
-    for(const[title,set]of[[note?"✅ Úkoly":"🛒 Nákupní seznamy",own],[note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
-      const card=add(box,"section");add(card,"h4",title);
+    for(const[title,set]of[[note?"✅ Úkoly":"Nákupní seznamy",own],[note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
+      const card=add(box,"section"),head=add(card,"h4",title);
+      if(set===own&&!note)head.insertAdjacentHTML("afterbegin",BASKET+" ");
       line(card,"Celkem",set.length);
       // each kind keeps the wording of its own screen
       const[open,done]=set===own?(note?["aktivních","hotových"]:["čekajících","ukončených"]):(note?["zbývá","hotových"]:["ještě nemám","v\u00a0košíku"]);
@@ -922,6 +923,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.58","27.12.2026","Ikona košíku ve statistikách."],
 ["1.57","27.12.2026","Úprava textů v nastavení."],
 ["1.56","27.12.2026","Opraven výpis změn po aktualizaci."],
 ["1.55","27.12.2026","Statistiky v Nastavení."],
