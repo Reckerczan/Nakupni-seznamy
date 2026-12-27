@@ -910,6 +910,8 @@ function showStats(){
     for(const[title,set]of[[note?"✅ Úkoly":"🛒 Nákupní seznamy",own],[note?"📝 Záznamy v úkolech":"🥕 Položky nákupů",items]]){
       const card=add(box,"section");add(card,"h4",title);
       line(card,"Celkem",set.length);
+      // each kind keeps the wording of its own screen
+      line(card,"z toho "+(set!==own?"nezaškrtnutých":note?"aktivních":"čekajících"),set.filter(x=>!x.done&&!x.archived).length);
       line(card,"z toho hotových",set.filter(x=>x.done&&!x.archived).length);
       line(card,"v archivu",set.filter(x=>x.archived).length);
       total+=set.length;
