@@ -279,6 +279,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <div id="simples"><button data-simple="on">Zapnuto</button><button data-simple="off">Vypnuto</button></div>
 </div></details>
 <details name="set"><summary>💾 Záloha</summary><div class="body">
+<p style="width:100%">Ruční záloha:</p>
 <button id="export">Exportovat</button>
 <button id="import">Importovat ze souboru</button>
 <button id="paste">Importovat z textu</button>
@@ -1242,8 +1243,9 @@ function driveState(text){
   $("drivenow").hidden=!driveOn;
   const t=+read("nakup-drive-time");
   $("drivemsg").textContent=text??(t?"Poslední záloha: "+when(t):"");
+  $("drivemsg").style.fontStyle=text==null?"italic":"";
 }
-const onlyApp=()=>{if(drive)return false;$("drivemsg").textContent="Záloha na Disk funguje jen v nainstalované aplikaci.";return true};
+const onlyApp=()=>{if(drive)return false;$("drivemsg").style.fontStyle="";$("drivemsg").textContent="Záloha na Disk funguje jen v nainstalované aplikaci.";return true};
 document.querySelectorAll("[data-drive]").forEach(b=>b.onclick=async()=>{
   const on=b.dataset.drive==="on";
   if(onlyApp()||on===driveOn)return;
