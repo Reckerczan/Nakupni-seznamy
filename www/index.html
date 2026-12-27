@@ -372,7 +372,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.55<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.56<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -914,6 +914,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.56","27.12.2026","Opraven výpis změn po aktualizaci."],
 ["1.55","27.12.2026","Statistiky v Nastavení."],
 ["1.54","26.12.2026","Úprava textů."],
 ["1.53","26.12.2026","Úprava nápovědy.","Drobná vylepšení."],
@@ -1437,7 +1438,8 @@ function showNews(){
   $("newslist").replaceChildren(...list.map(h=>{
     const p=document.createElement("p"),b=document.createElement("b");
     p.style.margin="10px 0";b.textContent="Verze "+h[0];
-    p.append(b,document.createElement("br"),h[3]||h[2]);// h[3]: what to show here for a secret changereturn p;
+    p.append(b,document.createElement("br"),h[3]||h[2]);// h[3]: what to show here for a secret change
+    return p;
   }));
   $("news").showModal();document.activeElement?.blur();
 }
