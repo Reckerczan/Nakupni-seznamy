@@ -419,7 +419,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
-  <h1 id="g-title">Civic jízda</h1>
+  <h1 id="g-title">Bláznivá jízda</h1>
   <p id="g-info">Vyhýbejte se překážkám. Ťukněte vlevo nebo vpravo a auto přejede o pruh.</p>
   <div id="g-pick">
     <div class="cars">
@@ -436,7 +436,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
   <button class="other" id="g-choose" hidden>Vybrat auto</button>
 </div></div>
 <button id="g-exit" aria-label="Zavřít hru">✕</button></dialog>
-<dialog id="histbox"><h3>Historie změn</h3><button id="games">🎮 Skryté hry</button><div id="histlist"></div>
+<dialog id="histbox"><h3>Historie změn</h3><button id="games">🎮 Skrytá hra</button><div id="histlist"></div>
 <button id="histclose">Zpět</button></dialog>
 <main><p id="status" role="status"></p><div id="content"></div></main>
 <div id="toast" role="alert"></div>
@@ -1850,7 +1850,7 @@ const steer=d=>{if(state==="run")lane=Math.max(-1,Math.min(1,lane+d))};
 canvas.addEventListener("pointerdown",e=>steer(e.clientX<W/2?-1:1));
 addEventListener("keydown",e=>{if(!box.open)return;if(e.key==="ArrowLeft")steer(-1);if(e.key==="ArrowRight")steer(1)});
 $("start").onclick=()=>{if(performance.now()-endedAt<700)return;reset();state="run";$("panel").hidden=true};
-$("choose").onclick=()=>{reset();state="menu";$("title").textContent="Civic jízda";$("info").textContent="Vyberte auto.";$("pick").hidden=false;$("choose").hidden=true;$("start").textContent="Start";stats()};
+$("choose").onclick=()=>{reset();state="menu";$("title").textContent="Bláznivá jízda";$("info").textContent="Vyberte auto.";$("pick").hidden=false;$("choose").hidden=true;$("start").textContent="Start";stats()};
 // leaving the app must not end in a crash on return
 const pause=()=>{bank();state="pause";$("title").textContent="Pauza";$("info").textContent="";$("start").textContent="Pokračovat";$("pick").hidden=true;$("choose").hidden=false;$("panel").hidden=false};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="run"&&box.open)pause()});
