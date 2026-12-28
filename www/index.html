@@ -6,10 +6,10 @@
 <title>Nákupní seznamy</title>
 <meta name="claude:search" content="Aplikace nákupních seznamů v češtině. Lze zakládat seznamy s datem, přidávat položky a odškrtávat je v obchodě. Barevný vzhled pro telefon se světlým i tmavým režimem a nastavením velikosti textu a barvy.">
 <style>
-:root{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#6d3fc0;--accent2:#9b6ae6;--danger:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#8b5cf6;--accent2:#5b32a8;--danger:#ff7b6b}}
-:root[data-theme=light]{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#6d3fc0;--accent2:#9b6ae6;--danger:#c0392b}
-:root[data-theme=dark]{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#8b5cf6;--accent2:#5b32a8;--danger:#ff7b6b}
+:root{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#1769d2;--accent2:#3371c0;--danger:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#1769d2;--accent2:#3371c0;--danger:#ff7b6b}}
+:root[data-theme=light]{--bg:#f5f2fa;--card:#fff;--ink:#221a30;--mute:#6f667f;--line:#e7e0f1;--accent:#1769d2;--accent2:#3371c0;--danger:#c0392b}
+:root[data-theme=dark]{--bg:#130f1b;--card:#1f1929;--ink:#eee9f7;--mute:#a39ab4;--line:#362c47;--accent:#1769d2;--accent2:#3371c0;--danger:#ff7b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
 button,input{font:inherit;color:inherit}
@@ -410,7 +410,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.64<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.65<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -958,6 +958,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.65","28.12.2026","Úprava textů."],
 ["1.64","27.12.2026","Opraveno probliknutí fialové barvy při spuštění."],
 ["1.63","27.12.2026","Úprava nápovědy."],
 ["1.62","27.12.2026","Větší odsazení okna Nastavení od okrajů."],
@@ -1724,9 +1725,9 @@ const at=(wx,z)=>({s:F/z,x:W/2+(wx+bend(z)-x*.6)*F/z,y:HOR+CAM_H*F/z});
 function addRow(z){
   const free=Math.floor(Math.random()*3)-1,others=[-1,0,1].filter(l=>l!==free);
   // after 4000 m some rows bring a car that changes lanes; it indicates first and is done well before it arrives
-  if(dist>4000&&Math.random()<.45){
+  if(dist>4000&&Math.random()<(dist>5000?.75:.45)){
     const from=free,to=free===0?others[0]:0,still=[-1,0,1].find(l=>l!==from&&l!==to);
-    things.push({lane:still,z,type:"cone"},{lane:from,to,z,type:"car",color:["#e9ebf0","#2f8f6b","#e0a100"][Math.floor(Math.random()*3)]});
+    things.push({lane:still,z,type:"cone"},{lane:from,to,z,type:"car",color:["#e9ebf0","#2f8f6b","#e0a100"][Math.floor(Math.random()*3)],when:dist>5000?1.15:1.7});
     return;
   }
   const count=Math.random()<(dist>2000?.92:Math.min(.75,.3+dist/2500))?2:1;
@@ -1743,10 +1744,10 @@ function update(dt){
   curve+=(curveGoal-curve)*Math.min(1,dt*.8);
   things.forEach(t=>{
     t.z-=step;
-    if(t.to!==undefined&&t.z<speed*1.7&&t.lane!==t.to)t.lane+=Math.sign(t.to-t.lane)*Math.min(dt*2,Math.abs(t.to-t.lane));
+    if(t.to!==undefined&&t.z<speed*t.when&&t.lane!==t.to)t.lane+=Math.sign(t.to-t.lane)*Math.min(dt*2,Math.abs(t.to-t.lane));
   });
   nextRow-=step;
-  if(nextRow<=0){addRow(FAR);const hard=dist>2000;nextRow=Math.max(20,speed*(hard?.62:1.15))+Math.random()*(hard?3:8)}
+  if(nextRow<=0){addRow(FAR);const hard=dist>2000;const tight=.15*Math.max(0,Math.min(1,(dist-6000)/2000));nextRow=Math.max(20,speed*(hard?.62-tight:1.15))+Math.random()*(hard?3:8)}
   if(things.some(t=>t.z<CAR_Z+1.1&&t.z+step>CAR_Z-1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
   things=things.filter(t=>t.z>2.4);
 }
