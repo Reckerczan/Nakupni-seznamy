@@ -254,6 +254,7 @@ html.locked body>*:not(#lock){visibility:hidden}
 #game #g-pick .cars{display:grid;grid-template-columns:1fr 1fr}
 #game #g-pick .cars canvas{width:100%;height:68px;object-fit:contain}
 #game .go,#game .other{width:100%;margin:6px 0 0;padding:13px;border:0;border-radius:14px;color:#fff;background:#323a52}
+#g-reset:disabled{opacity:.45}
 #game .go{background:#2e9e4f;font-weight:700;font-size:1.1rem}
 #g-exit{position:absolute;right:12px;top:72px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:14px;background:#000a;color:#fff;font-size:1.2rem;z-index:2}
 </style>
@@ -372,6 +373,10 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <dialog id="quit"><h3>Ukončit aplikaci?</h3>
 <button id="quityes">Ano</button>
 <button id="quitno">Ne</button></dialog>
+<dialog id="greset"><h3>Vymazat rekord?</h3><p>Chcete vymazat i celkovou ujetou vzdálenost?</p>
+<button id="gresetbest">Vymazat jen rekord</button>
+<button id="gresetall">Vymazat rekord i vzdálenost</button>
+<button id="gresetno">Zrušit</button></dialog>
 <dialog id="gquit"><h3>Ukončit hru?</h3>
 <button id="gquityes">Ano</button>
 <button id="gquitno">Ne</button></dialog>
@@ -410,7 +415,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.65<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.66<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -424,6 +429,8 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
       <button data-car="sedan" aria-pressed="false"><canvas width="480" height="360"></canvas>Mišulka</button>
     </div>
     <small>Liší se jen vzhledem, jezdí stejně.</small>
+    <p id="g-stats"></p>
+    <button class="other" id="g-reset">Vymazat rekord</button>
   </div>
   <button class="go" id="g-start">Start</button>
   <button class="other" id="g-choose" hidden>Vybrat auto</button>
@@ -518,6 +525,8 @@ function section(root,rows,title){
   const u=el("ul");u.append(...rows);root.append(u);
 }
 const BASKET='<svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// list titles carry the same icon as the empty screens
+function setTitle(text){const s=el("span"),i=el("span");i.setAttribute("aria-hidden","true");const icon=say(BASKET,"📝");if(icon===BASKET)i.innerHTML=icon;else i.textContent=icon;s.append(i," "+text);$("title").replaceChildren(s)}
 function empty(icon,text){const d=el("div","empty"),b=el("b");if(icon===BASKET)b.innerHTML=icon;else b.textContent=icon;d.append(b,el("span","",text));return d}
 
 function render(){
@@ -537,7 +546,7 @@ function render(){
   $("add").disabled=false;
   if(arch){renderArchive(root)}else if(l){
     const items=l.items.filter(i=>!i.archived),n=items.filter(i=>i.done).length;
-    $("title").textContent=l.name;
+    setTitle(l.name);
     $("info").textContent=fmt(l.created,l.done)+say(" · v\u00a0košíku "," · hotovo ")+n+" z "+items.length;
     $("bar").firstChild.style.width=(items.length?n/items.length*100:0)+"%";
     const make=i=>{const li=row(i.id,i.done,i.name,null,
@@ -548,7 +557,7 @@ function render(){
     section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo"));
     if(!items.length)root.append(empty(say("🥕","📝"),say("Seznam je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.")));
   }else{
-    $("title").textContent=say("Nákupní seznamy","Úkoly");
+    setTitle(say("Nákupní seznamy","Úkoly"));
     const all=Object.entries(lists).filter(a=>!a[1].archived&&!!a[1].note===notes).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
     const open=all.filter(a=>!a[1].done).length;
     $("info").textContent=say("Čekající nákupy: ","Aktivní úkoly: ")+open;
@@ -884,7 +893,7 @@ $("form").onsubmit=e=>{
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
   if($("lock").open)return phone.exitApp();
-  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","gquit","game","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","gquit","greset","game","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else if(open.id==="game")askQuitGame();else open.close();
@@ -958,6 +967,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.66","28.12.2026","Ikony košíku a úkolů v horní liště."],
 ["1.65","28.12.2026","Úprava textů."],
 ["1.64","27.12.2026","Opraveno probliknutí fialové barvy při spuštění."],
 ["1.63","27.12.2026","Úprava nápovědy."],
@@ -1495,6 +1505,8 @@ let raf=0;
 const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let car=load("nakup-civic-car","eg"),best=+load("nakup-civic-best",0);
+// all metres ever driven; rides before this was counted are known only by the record
+let total=+load("nakup-civic-total",best),counted=0;save("nakup-civic-total",total);
 
 /* ---- drawing helpers ---- */
 function shape(c,color,pts){c.fillStyle=color;c.beginPath();pts.forEach((p,i)=>p.length===4?c.quadraticCurveTo(...p):i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()}
@@ -1717,7 +1729,7 @@ function size(){
   const d=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);
   F=Math.min(W*.9,H*.55);HOR=Math.max(H*.3,H*.76-CAM_H*F/CAR_Z);
 }
-function reset(){lane=0;x=0;tilt=0;speed=14;dist=0;things=[];nextRow=40;curve=0;curveGoal=0;curveLeft=3}
+function reset(){lane=0;x=0;tilt=0;speed=14;dist=0;counted=0;things=[];nextRow=40;curve=0;curveGoal=0;curveLeft=3}
 // screen position of a point lying x metres sideways and z metres ahead
 const bend=z=>curve*Math.max(0,z-CAR_Z)**2*.0016;
 const at=(wx,z)=>({s:F/z,x:W/2+(wx+bend(z)-x*.6)*F/z,y:HOR+CAM_H*F/z});
@@ -1751,7 +1763,11 @@ function update(dt){
   if(things.some(t=>t.z<CAR_Z+1.1&&t.z+step>CAR_Z-1.1&&Math.abs(t.lane*LANE-x)<1.45))crash();
   things=things.filter(t=>t.z>2.4);
 }
+// adds the metres of the current ride that are not counted yet
+function bank(){const m=Math.floor(dist||0);if(m>counted){total+=m-counted;counted=m;save("nakup-civic-total",total)}}
+function stats(){const f=n=>n.toLocaleString("cs-CZ");$("stats").textContent="Rekord: "+f(best)+" m · Celkem najeto: "+f(total)+" m";$("reset").disabled=!best&&!total}
 function crash(){
+  bank();
   state="over";endedAt=performance.now();navigator.vibrate?.(150);
   const m=Math.floor(dist),record=m>best;if(record){best=m;save("nakup-civic-best",best)}
   $("title").textContent=record?"🏆 Nový rekord!":"Náraz!";
@@ -1834,16 +1850,21 @@ const steer=d=>{if(state==="run")lane=Math.max(-1,Math.min(1,lane+d))};
 canvas.addEventListener("pointerdown",e=>steer(e.clientX<W/2?-1:1));
 addEventListener("keydown",e=>{if(!box.open)return;if(e.key==="ArrowLeft")steer(-1);if(e.key==="ArrowRight")steer(1)});
 $("start").onclick=()=>{if(performance.now()-endedAt<700)return;reset();state="run";$("panel").hidden=true};
-$("choose").onclick=()=>{reset();state="menu";$("title").textContent="Civic jízda";$("info").textContent="Vyberte auto.";$("pick").hidden=false;$("choose").hidden=true;$("start").textContent="Start"};
+$("choose").onclick=()=>{reset();state="menu";$("title").textContent="Civic jízda";$("info").textContent="Vyberte auto.";$("pick").hidden=false;$("choose").hidden=true;$("start").textContent="Start";stats()};
 // leaving the app must not end in a crash on return
-const pause=()=>{state="pause";$("title").textContent="Pauza";$("info").textContent="";$("start").textContent="Pokračovat";$("pick").hidden=true;$("choose").hidden=false;$("panel").hidden=false};
+const pause=()=>{bank();state="pause";$("title").textContent="Pauza";$("info").textContent="";$("start").textContent="Pokračovat";$("pick").hidden=true;$("choose").hidden=false;$("panel").hidden=false};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="run"&&box.open)pause()});
 const go=$("start").onclick;
 $("start").onclick=()=>{if(state==="pause"){state="run";$("panel").hidden=true}else go()};
 addEventListener("resize",()=>{if(box.open)size()});
 // the game runs only while its window is open
 const menu=$("choose").onclick;
-box.addEventListener("close",()=>{cancelAnimationFrame(raf);state="menu"});
+box.addEventListener("close",()=>{bank();cancelAnimationFrame(raf);state="menu"});
+const wipe=document.getElementById("greset"),clear=all=>{best=0;save("nakup-civic-best",0);if(all){total=0;save("nakup-civic-total",0)}stats();wipe.close()};
+$("reset").onclick=()=>{wipe.showModal();document.activeElement?.blur()};
+document.getElementById("gresetbest").onclick=()=>clear(false);
+document.getElementById("gresetall").onclick=()=>clear(true);
+document.getElementById("gresetno").onclick=()=>wipe.close();
 // the ride waits while the question is open; "Ne" leaves it paused until "Pokračovat"
 const ask=document.getElementById("gquit");
 window.askQuitGame=()=>{if(state==="run")pause();ask.showModal();document.activeElement?.blur()};
