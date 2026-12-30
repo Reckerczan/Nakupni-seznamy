@@ -293,13 +293,13 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><button id="mode" aria-haspopup="dialog"><i><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></i><span>Kategorie</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
-<h1 id="title">Nákupní seznamy</h1>
+<div class="top"><button id="mode" aria-haspopup="dialog"><i><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></i><span>Kategorie</span></button><button id="back" hidden><i>‹</i><span>Nákupy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<h1 id="title">Nákupy</h1>
 <p id="info">Načítám…</p>
 <div class="bar" id="bar" hidden><i></i></div>
 </div></header>
 <dialog id="cats"><h3>Kategorie</h3>
-<div class="cat"><button data-kind="shop"><b></b><span>Nákupní seznamy</span></button></div>
+<div class="cat"><button data-kind="shop"><b></b><span>Nákupy</span></button></div>
 <div class="cat"><button data-kind="notes"><b>📝</b><span>Úkoly</span></button></div>
 <div class="cat"><button data-kind="own"><b></b><span></span></button><button id="catedit" aria-label="Upravit název a ikonu">✏️</button></div>
 <button id="catclose">Zpět</button></dialog>
@@ -332,7 +332,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <div id="colors"></div>
 </div></details>
 <details name="set"><summary>🧹 Zjednodušený režim</summary><div class="body">
-<p style="width:100%;margin-top:0">Skryje datum a počty seznamů, úkolů a položek.</p>
+<p style="width:100%;margin-top:0">Skryje datum a počty nákupů, úkolů a položek.</p>
 <div id="simples"><button data-simple="on">Zapnuto</button><button data-simple="off">Vypnuto</button></div>
 </div></details>
 <details name="set"><summary>💾 Záloha</summary><div class="body">
@@ -413,24 +413,24 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <p><b>Vítejte v české aplikaci Nákupní seznamy!</b></p>
 <p>Pomůže vám připravit si nákup doma a v&nbsp;obchodě si pohodlně odškrtávat, co už máte v&nbsp;košíku. Na nic tak nezapomenete.</p>
 <p>Děkujeme, že jste si ji vybrali.</p>
-<h4>🗂️ Kategorie</h4><p>Tlačítkem „Kategorie“ vlevo nahoře na hlavní stránce přepínáte mezi Nákupními seznamy, Úkoly a vlastním seznamem. Všechny fungují stejně, jen mají jiné popisky. Nastavení platí pro všechny.</p>
+<h4>🗂️ Kategorie</h4><p>Tlačítkem „Kategorie“ vlevo nahoře na hlavní stránce přepínáte mezi Nákupy, Úkoly a vlastním seznamem. Všechny fungují stejně, jen mají jiné popisky. Nastavení platí pro všechny.</p>
 <h4>✏️ Vlastní seznam</h4><p>Třetí kategorii si pojmenujete sami a vyberete jí ikonu: v nabídce Kategorie ťukněte na tužku. Může se jmenovat třeba Škola nebo Práce a můžete si do ní psát domácí úkoly, učivo na písemku, pracovní schůzky nebo věci, které nesmíte zapomenout. Název i ikonu lze kdykoli změnit, záznamy zůstanou.</p>
-<h4><svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
-<h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
-<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup.</p>
-<h4>✏️ Přejmenování</h4><p>Tužka u seznamu nebo položky.</p>
+<h4><svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Nový nákup</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
+<h4>🥕 Položky</h4><p>Ťukněte na nákup, úkol nebo seznam, dole pište položky a přidávejte je tlačítkem +.</p>
+<h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý nákup je ukončený.</p>
+<h4>✏️ Přejmenování</h4><p>Tužka u nákupu, úkolu, seznamu nebo položky.</p>
 <h4>↕️ Změna pořadí</h4><p>Podržte prst na názvu, až se řádek zvýrazní, a přetáhněte ho.</p>
-<h4>× Archivace</h4><p>Křížek přesune seznam nebo položku do archivu, nic se hned nemaže.</p>
-<h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované seznamy, uvnitř seznamu jeho položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
+<h4>× Archivace</h4><p>Křížek přesune nákup, úkol, seznam nebo položku do archivu, nic se hned nemaže.</p>
+<h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované nákupy, úkoly nebo seznamy, uvnitř nich jejich položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
-<h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty seznamů, úkolů a položek.</p>
-<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy, úkoly i vlastní seznam do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
+<h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty nákupů, úkolů a položek.</p>
+<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží nákupy, úkoly i vlastní seznam do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <h4>☁️ Google Disk</h4><p>V Nastavení v části Záloha. Po zapnutí a přihlášení ke Google účtu se data sama zálohují, když aplikaci opustíte a něco se změnilo. Uchovávají se všechny zálohy z posledních 7 dní a ze starších poslední za každý týden. Na novém telefonu použijte „Obnovit ze zálohy“ a stejný účet. Zálohy vidí jen tato aplikace.</p>
-<h4>📊 Statistiky</h4><p>V Nastavení v části Statistiky. Uvidíte počty nákupních seznamů, úkolů, vlastního seznamu a jejich položek: celkem, kolik je jich čekajících nebo aktivních, kolik ukončených nebo hotových a kolik v archivu.</p>
+<h4>📊 Statistiky</h4><p>V Nastavení v části Statistiky. Uvidíte počty nákupů, úkolů, vlastního seznamu a jejich položek: celkem, kolik je jich čekajících nebo aktivních, kolik ukončených nebo hotových a kolik v archivu.</p>
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.68<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.69<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -533,7 +533,7 @@ function renderArchive(root){
       ()=>{delete i.archived;persist(view);location.hash="s-"+view;if(!i.done)askFinish(view,true)},
       ()=>{x.items=x.items.filter(y=>y!==i);persist(view);render()}));
   }else{
-    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv úkolů","🗄️ Archiv: "+custom.name);
+    $("title").textContent=say("🗄️ Archiv nákupů","🗄️ Archiv úkolů","🗄️ Archiv: "+custom.name);
     $("info").textContent="Smazání v archivu je nevratné.";
     for(const [id,x] of Object.entries(lists).filter(a=>a[1].archived&&kindOf(a[1])===kind))rows.push(archRow(id,x.name,
       "Založeno "+fmt(x.created,x.done)+" · položek: "+x.items.filter(i=>!i.archived).length,
@@ -564,8 +564,8 @@ function render(){
   $("form").hidden=arch;$("arch").hidden=arch;
   $("back").hidden=!l&&!arch;
   $("help").hidden=!!l||arch;$("mode").hidden=!!l||arch;$("bar").hidden=!l||arch;
-  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Úkoly",custom.name);
-  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nový úkol…","Nový seznam…");
+  $("back").lastChild.textContent=arch&&l?"Zpět":say("Nákupy","Úkoly",custom.name);
+  $("new").placeholder=l?"Přidat položku…":say("Nový nákup…","Nový úkol…","Nový seznam…");
   $("add").disabled=false;
   if(arch){renderArchive(root)}else if(l){
     const items=l.items.filter(i=>!i.archived),n=items.filter(i=>i.done).length;
@@ -578,9 +578,9 @@ function render(){
       t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
     section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?","Zbývá"));
     section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo","Hotovo"));
-    if(!items.length)root.append(empty(say("🥕","📝",custom.icon),say("Seznam je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.","Seznam je prázdný. Přidejte první položku.")));
+    if(!items.length)root.append(empty(say("🥕","📝",custom.icon),say("Nákup je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.","Seznam je prázdný. Přidejte první položku.")));
   }else{
-    setTitle(say("Nákupní seznamy","Úkoly",custom.name));
+    setTitle(say("Nákupy","Úkoly",custom.name));
     const all=Object.entries(lists).filter(a=>!a[1].archived&&kindOf(a[1])===kind).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
     const open=all.filter(a=>!a[1].done).length;
     $("info").textContent=say("Čekající nákupy: ","Aktivní úkoly: ","Aktivní: ")+open;
@@ -595,7 +595,7 @@ function render(){
     section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní úkoly","Aktivní"));
     section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové úkoly","Hotové"));
     if(!all.length){
-      const box=empty(say(BASKET,"📝",custom.icon),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +.","Zatím žádný záznam. Napište název dole a ťukněte na +."));
+      const box=empty(say(BASKET,"📝",custom.icon),say("Zatím žádný nákup. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +.","Zatím žádný záznam. Napište název dole a ťukněte na +."));
       // a new phone: nothing here at all, offer the backups on Google Drive
       if(window.Capacitor?.isNativePlatform?.()&&!Object.keys(lists).length){
         const b=el("button","","Obnovit ze zálohy");b.style.cssText="margin-top:16px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)";
@@ -872,7 +872,7 @@ function route(){
 addEventListener("hashchange",route);
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+24+"px")).observe(document.querySelector("header"));
 $("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
-  if(!t){toast(view?"Zadejte název položky":say("Zadejte název seznamu","Zadejte název úkolu","Zadejte název seznamu"));$("renval").focus();return}
+  if(!t){toast(view?"Zadejte název položky":say("Zadejte název nákupu","Zadejte název úkolu","Zadejte název seznamu"));$("renval").focus();return}
   $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
 $("renval").oninput=()=>{const t=$("renval");if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g," ");fitName()};
@@ -1000,7 +1000,7 @@ function showStats(){
   for(const type of["notes","shop","own"]){
     const own=all.filter(x=>kindOf(x)===type),note=type!=="shop";
     const items=own.flatMap(x=>x.items.map(i=>({done:i.done,archived:i.archived||x.archived})));
-    for(const[title,set]of[[type==="own"?custom.icon+" "+custom.name:note?"✅ Úkoly":"Nákupní seznamy",own],[type==="own"?custom.icon+" Položky: "+custom.name:note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
+    for(const[title,set]of[[type==="own"?custom.icon+" "+custom.name:note?"✅ Úkoly":"Nákupy",own],[type==="own"?custom.icon+" Položky: "+custom.name:note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
       const card=add(box,"section"),head=add(card,"h4",title);
       if(set===own&&!note)head.insertAdjacentHTML("afterbegin",BASKET+" ");
       line(card,"Celkem",set.length);
@@ -1016,6 +1016,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.69","30.12.2026","Nákupní seznamy přejmenovány na Nákupy."],
 ["1.68","30.12.2026","Úprava tlačítka Kategorie."],
 ["1.67","30.12.2026","Vlastní seznam a menu Kategorie."],
 ["1.66","28.12.2026","Ikony košíku a úkolů v horní liště."],
@@ -1277,7 +1278,7 @@ function offerImport(text){
   if(!data){toast("Tohle není záloha z této aplikace");return}
   incoming=data;
   const all=Object.values(data.lists),notesN=all.filter(x=>kindOf(x)==="notes").length,ownN=all.filter(x=>x.own).length;
-  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN-ownN)+", úkolů: "+notesN+(ownN?", ve vlastním seznamu: "+ownN:"")+" (včetně archivu).";
+  $("impinfo").textContent="V záloze je nákupů: "+(all.length-notesN-ownN)+", úkolů: "+notesN+(ownN?", ve vlastním seznamu: "+ownN:"")+" (včetně archivu).";
   $("impbox").showModal();
 }
 function doImport(replace){
