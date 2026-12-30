@@ -239,6 +239,15 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 #lock{width:min(340px,90vw);text-align:center}
 html.locked body>*:not(#lock){visibility:hidden}
 #mode>span{white-space:pre-line}
+#back{min-width:0}#back span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat{display:flex;gap:8px}
+.cat button[data-kind]{display:flex;align-items:center;gap:12px;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere}
+.cat b{flex:0 0 1.6em;text-align:center;font-size:1.3rem}
+#cats #catedit{width:auto;flex:none;padding:10px 14px}
+#owncat input{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+#owncat p{margin:4px 0}
+#ownicons{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
+#owncat #ownicons button{margin:0;padding:6px 0;font-size:1.4rem}
 /* ---- hidden game ---- */
 #game{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#10131c;color:#fff}
 #g-road{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
@@ -289,12 +298,22 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><button id="mode"><svg viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M2 6H22M7 1.5L2 6l5 4.5M17 1.5L22 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jdi na
-úkoly</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<div class="top"><button id="mode" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg><span>Kategorie</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
 <h1 id="title">Nákupní seznamy</h1>
 <p id="info">Načítám…</p>
 <div class="bar" id="bar" hidden><i></i></div>
 </div></header>
+<dialog id="cats"><h3>Kategorie</h3>
+<div class="cat"><button data-kind="shop"><b></b><span>Nákupní seznamy</span></button></div>
+<div class="cat"><button data-kind="notes"><b>📝</b><span>Úkoly</span></button></div>
+<div class="cat"><button data-kind="own"><b></b><span></span></button><button id="catedit" aria-label="Upravit název a ikonu">✏️</button></div>
+<button id="catclose">Zpět</button></dialog>
+<dialog id="owncat"><h3>Vlastní seznam</h3>
+<label for="ownname">Název</label><input id="ownname" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Třeba Škola nebo Práce">
+<p>Ikona</p><div id="ownicons"></div>
+<label for="ownemoji">Nebo vlastní emoji z klávesnice</label><input id="ownemoji" maxlength="16" autocomplete="off">
+<button id="ownok">Uložit</button>
+<button id="ownno">Zrušit</button></dialog>
 <dialog id="settings"><h3>Nastavení</h3>
 <details name="set"><summary>🔠 Velikost textu</summary><div class="body">
 <button data-size="76">Nejmenší</button>
@@ -399,7 +418,8 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <p><b>Vítejte v české aplikaci Nákupní seznamy!</b></p>
 <p>Pomůže vám připravit si nákup doma a v&nbsp;obchodě si pohodlně odškrtávat, co už máte v&nbsp;košíku. Na nic tak nezapomenete.</p>
 <p>Děkujeme, že jste si ji vybrali.</p>
-<h4>🔁 Nákupy a úkoly</h4><p>Tlačítkem vlevo nahoře na hlavní stránce přepnete mezi Nákupními seznamy a Úkoly. Úkoly fungují úplně stejně, jen mají jiné popisky. Nastavení platí pro obojí.</p>
+<h4>🗂️ Kategorie</h4><p>Tlačítkem „Kategorie“ vlevo nahoře na hlavní stránce přepínáte mezi Nákupními seznamy, Úkoly a vlastním seznamem. Všechny fungují stejně, jen mají jiné popisky. Nastavení platí pro všechny.</p>
+<h4>✏️ Vlastní seznam</h4><p>Třetí kategorii si pojmenujete sami a vyberete jí ikonu: v nabídce Kategorie ťukněte na tužku. Může se jmenovat třeba Škola nebo Práce a můžete si do ní psát domácí úkoly, učivo na písemku, pracovní schůzky nebo věci, které nesmíte zapomenout. Název i ikonu lze kdykoli změnit, záznamy zůstanou.</p>
 <h4><svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Nový seznam</h4><p>Dole napište název a ťukněte na +. Bez názvu dostane dnešní datum.</p>
 <h4>🥕 Položky</h4><p>Ťukněte na seznam, dole pište položky a přidávejte je tlačítkem +.</p>
 <h4>☑️ Odškrtávání</h4><p>Zaškrtnutá položka je v&nbsp;košíku. Zaškrtnutý seznam je ukončený nákup.</p>
@@ -409,13 +429,13 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <h4>🗄️ Archiv</h4><p>Na hlavní obrazovce jsou archivované seznamy, uvnitř seznamu jeho položky. Lze je obnovit, nebo křížkem a potvrzením „Smazat?“ natrvalo odstranit.</p>
 <h4>✋ Pravák a levák</h4><p>V Nastavení v části Ovládání. Pro praváky: tužka a křížek vlevo, zaškrtávátko a tlačítko + vpravo. Pro leváky: zaškrtávátko a tlačítko + vlevo, tužka a křížek vpravo. V archivu má pravák tlačítka Obnovit a křížek vpravo, levák vlevo.</p>
 <h4>⚙️ Nastavení</h4><p>Velikost textu, ovládání pro leváky nebo praváky, pozadí, barva aplikace a zjednodušený režim, který skryje datum a počty seznamů, úkolů a položek.</p>
-<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy i úkoly do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
+<h4>💾 Záloha</h4><p>V Nastavení v části Záloha. Export uloží seznamy, úkoly i vlastní seznam do souboru. Při importu je můžete sloučit s těmi v telefonu, nebo všechno nahradit; poslední import jde vrátit.</p>
 <h4>☁️ Google Disk</h4><p>V Nastavení v části Záloha. Po zapnutí a přihlášení ke Google účtu se data sama zálohují, když aplikaci opustíte a něco se změnilo. Uchovávají se všechny zálohy z posledních 7 dní a ze starších poslední za každý týden. Na novém telefonu použijte „Obnovit ze zálohy“ a stejný účet. Zálohy vidí jen tato aplikace.</p>
-<h4>📊 Statistiky</h4><p>V Nastavení v části Statistiky. Uvidíte počty nákupních seznamů, úkolů a jejich položek: celkem, kolik je jich čekajících nebo aktivních, kolik ukončených nebo hotových a kolik v archivu.</p>
+<h4>📊 Statistiky</h4><p>V Nastavení v části Statistiky. Uvidíte počty nákupních seznamů, úkolů, vlastního seznamu a jejich položek: celkem, kolik je jich čekajících nebo aktivních, kolik ukončených nebo hotových a kolik v archivu.</p>
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.66<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.67<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -448,12 +468,21 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 const $=id=>document.getElementById(id);
 let lists={},view=null,col=null,ready=false,sure=null,shownView;
 const pending={},chain={},KEY="nakup-v1";
-// notes share everything with shopping lists, only the wording differs
+// notes and the custom list share everything with shopping lists, only the wording differs
 // version this device ran last time; read before the app stores anything
 let lastVer=null;
 try{lastVer=localStorage.getItem("nakup-ver")||(Object.keys(localStorage).some(k=>k.startsWith("nakup"))?"1.44":null)}catch(e){}
-let notes=false;try{notes=localStorage.getItem("nakup-mode")==="notes"}catch(e){}
-const say=(shop,note)=>notes?note:shop;
+let kind="shop";try{const m=localStorage.getItem("nakup-mode");if(m==="notes"||m==="own")kind=m}catch(e){}
+const say=(shop,note,own)=>kind==="own"?own:kind==="notes"?note:shop;
+const kindOf=x=>x.own?"own":x.note?"notes":"shop";
+// name and icon the user gave to the custom list
+let custom;
+function readCustom(){
+  let c={};try{c=JSON.parse(localStorage.getItem("nakup-own"))||{}}catch(e){}
+  const str=(v,n,d)=>typeof v==="string"&&v.trim()?v.trim().slice(0,n):d;
+  custom={name:str(c.name,24,"Vlastní seznam"),icon:str(c.icon,16,"⭐")};
+}
+readCustom();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=(t,year)=>new Date(t).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric",...(year&&{year:"numeric"})});
 const fail=()=>$("status").textContent="Změnu se nepodařilo uložit. Zkontrolujte připojení.";
@@ -509,9 +538,9 @@ function renderArchive(root){
       ()=>{delete i.archived;persist(view);location.hash="s-"+view;if(!i.done)askFinish(view,true)},
       ()=>{x.items=x.items.filter(y=>y!==i);persist(view);render()}));
   }else{
-    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv úkolů");
+    $("title").textContent=say("🗄️ Archiv seznamů","🗄️ Archiv úkolů","🗄️ Archiv: "+custom.name);
     $("info").textContent="Smazání v archivu je nevratné.";
-    for(const [id,x] of Object.entries(lists).filter(a=>a[1].archived&&!!a[1].note===notes))rows.push(archRow(id,x.name,
+    for(const [id,x] of Object.entries(lists).filter(a=>a[1].archived&&kindOf(a[1])===kind))rows.push(archRow(id,x.name,
       "Založeno "+fmt(x.created,x.done)+" · položek: "+x.items.filter(i=>!i.archived).length,
       ()=>{delete x.archived;persist(id);location.hash="home"},
       ()=>{delete lists[id];persist(id);render()}));
@@ -526,7 +555,7 @@ function section(root,rows,title){
 }
 const BASKET='<svg class="basket" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 40L42 16M70 40L58 16" fill="none" stroke="#444c57" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 16H62" stroke="#444c57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 44H88L79 81Q78 86 72 86H28Q22 86 21 81Z" fill="#e5484d"/><rect x="8" y="37" width="84" height="12" rx="6" fill="#c62f35"/><path d="M34 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M45 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 58V75" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // list titles carry the same icon as the empty screens
-function setTitle(text){const s=el("span"),i=el("span");i.setAttribute("aria-hidden","true");const icon=say(BASKET,"📝");if(icon===BASKET)i.innerHTML=icon;else i.textContent=icon;s.append(i," "+text);$("title").replaceChildren(s)}
+function setTitle(text){const s=el("span"),i=el("span");i.setAttribute("aria-hidden","true");const icon=say(BASKET,"📝",custom.icon);if(icon===BASKET)i.innerHTML=icon;else i.textContent=icon;s.append(i," "+text);$("title").replaceChildren(s)}
 function empty(icon,text){const d=el("div","empty"),b=el("b");if(icon===BASKET)b.innerHTML=icon;else b.textContent=icon;d.append(b,el("span","",text));return d}
 
 function render(){
@@ -534,45 +563,44 @@ function render(){
   $("info").hidden=simple&&!(location.hash==="#archive"||location.hash.startsWith("#a-"));
   const root=$("content");root.textContent="";
   const l=view&&lists[view]&&!lists[view].archived?lists[view]:null;
-  if(l)notes=!!l.note;
-  $("mode").lastChild.textContent=say("Jdi na\núkoly","Jdi na\nseznamy");
+  if(l)kind=kindOf(l);
   const arch=location.hash==="#archive"||(location.hash.startsWith("#a-")&&!!l);
   document.body.classList.toggle("compact",!!l&&!arch);
   $("form").hidden=arch;$("arch").hidden=arch;
   $("back").hidden=!l&&!arch;
   $("help").hidden=!!l||arch;$("mode").hidden=!!l||arch;$("bar").hidden=!l||arch;
-  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Úkoly");
-  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nový úkol…");
+  $("back").lastChild.textContent=arch&&l?"Zpět":say("Seznamy","Úkoly",custom.name);
+  $("new").placeholder=l?"Přidat položku…":say("Nový seznam…","Nový úkol…","Nový seznam…");
   $("add").disabled=false;
   if(arch){renderArchive(root)}else if(l){
     const items=l.items.filter(i=>!i.archived),n=items.filter(i=>i.done).length;
     setTitle(l.name);
-    $("info").textContent=fmt(l.created,l.done)+say(" · v\u00a0košíku "," · hotovo ")+n+" z "+items.length;
+    $("info").textContent=fmt(l.created,l.done)+say(" · v\u00a0košíku "," · hotovo "," · hotovo ")+n+" z "+items.length;
     $("bar").firstChild.style.width=(items.length?n/items.length*100:0)+"%";
     const make=i=>{const li=row(i.id,i.done,i.name,null,
       v=>{moveRow(i.id,()=>{i.done=v;persist(view)});askFinish(view,!v)},null,
       ()=>{i.archived=Date.now();persist(view);render();if(!i.done)askFinish(view)},
       t=>{const x=lists[view]?.items.find(y=>y.id===i.id);if(x){x.name=t;persist(view);render()}});li.classList.add("item");return li};
-    section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?"));
-    section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo"));
-    if(!items.length)root.append(empty(say("🥕","📝"),say("Seznam je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.")));
+    section(root,items.filter(i=>!i.done).map(make),say("Co v\u00a0košíku ještě nemám?","Co ještě zbývá?","Zbývá"));
+    section(root,items.filter(i=>i.done).map(make),say("V\u00a0košíku","Hotovo","Hotovo"));
+    if(!items.length)root.append(empty(say("🥕","📝",custom.icon),say("Seznam je prázdný. Přidejte první položku.","Úkol je prázdný. Přidejte první položku.","Seznam je prázdný. Přidejte první položku.")));
   }else{
-    setTitle(say("Nákupní seznamy","Úkoly"));
-    const all=Object.entries(lists).filter(a=>!a[1].archived&&!!a[1].note===notes).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
+    setTitle(say("Nákupní seznamy","Úkoly",custom.name));
+    const all=Object.entries(lists).filter(a=>!a[1].archived&&kindOf(a[1])===kind).sort((a,b)=>(b[1].order??b[1].created)-(a[1].order??a[1].created));
     const open=all.filter(a=>!a[1].done).length;
-    $("info").textContent=say("Čekající nákupy: ","Aktivní úkoly: ")+open;
+    $("info").textContent=say("Čekající nákupy: ","Aktivní úkoly: ","Aktivní: ")+open;
     const make=([id,x])=>{
       const its=x.items.filter(i=>!i.archived),n=its.filter(i=>i.done).length;
-      return row(id,x.done,x.name,"Založeno "+fmt(x.created,x.done)+" · "+n+"/"+its.length+say(" v\u00a0košíku"," hotovo"),
+      return row(id,x.done,x.name,"Založeno "+fmt(x.created,x.done)+" · "+n+"/"+its.length+say(" v\u00a0košíku"," hotovo"," hotovo"),
         v=>moveRow(id,()=>{x.done=v;persist(id)}),
         ()=>{location.hash="s-"+id},
         ()=>{x.archived=Date.now();persist(id);render()},
         t=>{if(lists[id]){lists[id].name=t;persist(id);render()}});
     };
-    section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní úkoly"));
-    section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové úkoly"));
+    section(root,all.filter(a=>!a[1].done).map(make),say("Čekající nákupy","Aktivní úkoly","Aktivní"));
+    section(root,all.filter(a=>a[1].done).map(make),say("Ukončené nákupy","Hotové úkoly","Hotové"));
     if(!all.length){
-      const box=empty(say(BASKET,"📝"),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +."));
+      const box=empty(say(BASKET,"📝",custom.icon),say("Zatím žádný seznam. Napište název dole a ťukněte na +.","Zatím žádný úkol. Napište název dole a ťukněte na +.","Zatím žádný záznam. Napište název dole a ťukněte na +."));
       // a new phone: nothing here at all, offer the backups on Google Drive
       if(window.Capacitor?.isNativePlatform?.()&&!Object.keys(lists).length){
         const b=el("button","","Obnovit ze zálohy");b.style.cssText="margin-top:16px;padding:12px 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)";
@@ -593,7 +621,7 @@ function askFinish(id,reopen){
   finishTimer=setTimeout(()=>{
     if(view!==id||location.hash!=="#s-"+id||!(reopen?hasOpen(id):allDone(id)))return;
     finishId=id;finishTo=!reopen;
-    $("finishq").textContent=reopen?say("Přesunout nákup mezi čekající?","Přesunout úkol mezi aktivní?"):say("Přesunout nákup mezi ukončené?","Přesunout úkol mezi hotové?");
+    $("finishq").textContent=reopen?say("Přesunout nákup mezi čekající?","Přesunout úkol mezi aktivní?","Přesunout seznam mezi aktivní?"):say("Přesunout nákup mezi ukončené?","Přesunout úkol mezi hotové?","Přesunout seznam mezi hotové?");
     $("finish").showModal();
   },750);
 }
@@ -849,7 +877,7 @@ function route(){
 addEventListener("hashchange",route);
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+24+"px")).observe(document.querySelector("header"));
 $("renform").onsubmit=e=>{e.preventDefault();const t=$("renval").value.trim();
-  if(!t){toast(view?"Zadejte název položky":say("Zadejte název seznamu","Zadejte název úkolu"));$("renval").focus();return}
+  if(!t){toast(view?"Zadejte název položky":say("Zadejte název seznamu","Zadejte název úkolu","Zadejte název seznamu"));$("renval").focus();return}
   $("toast").classList.remove("on");if(renameDone)renameDone(t);renameDone=null;$("rename").close()};
 $("rencancel").onclick=()=>$("rename").close();
 $("renval").oninput=()=>{const t=$("renval");if(/[\r\n]/.test(t.value))t.value=t.value.replace(/[\r\n]+/g," ");fitName()};
@@ -857,12 +885,38 @@ $("renval").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("renform").re
 $("rename").addEventListener("close",()=>{$("toast").classList.remove("on");document.body.append($("toast"))});
 $("finyes").onclick=()=>{const id=finishId;finishId=null;$("finish").close();if(id)finishShopping(id,finishTo)};
 $("finno").onclick=()=>{finishId=null;$("finish").close()};
-$("mode").onclick=()=>{
-  if(!ready||moving)return;
-  notes=!notes;try{localStorage.setItem("nakup-mode",notes?"notes":"shop")}catch(e){}
+const ICONS=["⭐","🏫","💼","🎁","✈️","🏠","📚","🎓","🔧","🌱","🐶","🚗","🎉","❤️","💡","🎬","🎵","⚽","🏋️","🍽️","💊","🧸","🎨","📷","🏕️","💰","📅","🧹","🎮","📌"];
+let picked;
+function showCats(){
+  const [shop,,mine]=document.querySelectorAll("#cats [data-kind]");
+  shop.firstChild.innerHTML=BASKET;
+  mine.firstChild.textContent=custom.icon;mine.lastChild.textContent=custom.name;
+  document.querySelectorAll("#cats [data-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.kind===kind));
+}
+function pickIcon(v){picked=v;document.querySelectorAll("#ownicons button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===v))}
+$("mode").onclick=()=>{if(!ready||moving)return;showCats();$("cats").showModal();document.activeElement?.blur()};
+document.querySelectorAll("#cats [data-kind]").forEach(b=>b.onclick=()=>{
+  $("cats").close();if(b.dataset.kind===kind)return;
+  kind=b.dataset.kind;try{localStorage.setItem("nakup-mode",kind)}catch(e){}
   $("new").value="";$("toast").classList.remove("on");scrollTo(0,0);render();
   if(!calm())entering(true);
+});
+$("catclose").onclick=()=>$("cats").close();
+ICONS.forEach(v=>{const b=el("button","",v);b.type="button";b.onclick=()=>{$("ownemoji").value="";pickIcon(v)};$("ownicons").append(b)});
+$("catedit").onclick=()=>{
+  $("ownname").value=custom.name==="Vlastní seznam"?"":custom.name;
+  $("ownemoji").value=ICONS.includes(custom.icon)?"":custom.icon;pickIcon(custom.icon);
+  $("owncat").showModal();document.activeElement?.blur();
 };
+// the first emoji in what was typed counts, other text is ignored
+const emojiOf=t=>[...new Intl.Segmenter().segment(t)].map(x=>x.segment).find(x=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(x))||"";
+$("ownemoji").oninput=()=>pickIcon(emojiOf($("ownemoji").value)||(ICONS.includes(picked)?picked:custom.icon));
+$("ownname").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}};
+$("ownok").onclick=()=>{
+  try{localStorage.setItem("nakup-own",JSON.stringify({name:$("ownname").value.trim(),icon:picked}))}catch(e){fail()}
+  readCustom();$("owncat").close();showCats();render();
+};
+$("ownno").onclick=()=>$("owncat").close();
 $("arch").onclick=()=>{location.hash=view&&lists[view]?"a-"+view:"archive"};
 $("back").onclick=()=>{location.hash=location.hash.startsWith("#a-")&&lists[view]?"s-"+view:"home"};
 let toastTimer;
@@ -885,7 +939,7 @@ $("form").onsubmit=e=>{
     $("new").value="";render();$("new").focus();
   }else{
     const id=uid();
-    lists[id]={name:t||say("Nákup ","Úkol ")+fmt(Date.now()),created:Date.now(),done:false,items:[],...(notes&&{note:true})};
+    lists[id]={name:t||say("Nákup ","Úkol ","Seznam ")+fmt(Date.now()),created:Date.now(),done:false,items:[],...(kind==="notes"&&{note:true}),...(kind==="own"&&{own:true})};
     persist(id);$("new").value="";location.hash="s-"+id;
   }
 };
@@ -893,7 +947,7 @@ $("form").onsubmit=e=>{
 const phone=window.Capacitor?.Plugins?.App;
 phone?.addListener("backButton",()=>{
   if($("lock").open)return phone.exitApp();
-  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","gquit","greset","game","histbox","helpbox","settings"].map($).find(d=>d.open);
+  const open=["news","noupd","update","drivedel","drivebox","textbox","impbox","quit","finish","rename","owncat","cats","gquit","greset","game","histbox","helpbox","settings"].map($).find(d=>d.open);
   if(open){
     const topic=open.querySelector("details[open]");
     if(topic)topic.open=false;else if(open.id==="game")askQuitGame();else open.close();
@@ -948,10 +1002,10 @@ function showStats(){
   const add=(el,tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;el.append(n);return n};
   const line=(el,label,n)=>{const p=add(el,"p");add(p,"span",label);add(p,"b",n)};
   let total=0;
-  for(const note of[true,false]){
-    const own=all.filter(x=>!!x.note===note);
+  for(const type of["notes","shop","own"]){
+    const own=all.filter(x=>kindOf(x)===type),note=type!=="shop";
     const items=own.flatMap(x=>x.items.map(i=>({done:i.done,archived:i.archived||x.archived})));
-    for(const[title,set]of[[note?"✅ Úkoly":"Nákupní seznamy",own],[note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
+    for(const[title,set]of[[type==="own"?custom.icon+" "+custom.name:note?"✅ Úkoly":"Nákupní seznamy",own],[type==="own"?custom.icon+" Položky: "+custom.name:note?"📝 Položky úkolů":"🥕 Položky nákupů",items]]){
       const card=add(box,"section"),head=add(card,"h4",title);
       if(set===own&&!note)head.insertAdjacentHTML("afterbegin",BASKET+" ");
       line(card,"Celkem",set.length);
@@ -967,6 +1021,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.67","30.12.2026","Vlastní seznam a menu Kategorie."],
 ["1.66","28.12.2026","Ikony košíku a úkolů v horní liště."],
 ["1.65","28.12.2026","Úprava textů."],
 ["1.64","27.12.2026","Opraveno probliknutí fialové barvy při spuštění."],
@@ -1147,7 +1202,7 @@ function setSimple(v){
 setSimple(simple);
 document.querySelectorAll("[data-simple]").forEach(b=>b.onclick=()=>{setSimple(b.dataset.simple==="on");try{localStorage.setItem("nakup-simple",b.dataset.simple)}catch(e){}});
 /* ---- backup: export and import of the user's data ---- */
-const SAFETY="nakup-pojistka",LOOK=["size","color","bg","tone","hand","simple"];
+const SAFETY="nakup-pojistka",LOOK=["size","color","bg","tone","hand","simple","own"];
 const isId=k=>/^[a-z0-9_-]{1,60}$/i.test(k)&&k!=="__proto__";
 function makeBackup(){
   const look={};
@@ -1163,7 +1218,7 @@ function readBackup(text){
   for(const [id,x] of Object.entries(d.lists)){
     if(!isId(id)||!x||!Array.isArray(x.items))continue;
     clean[id]=trim({name:str(x.name),created:num(x.created)??Date.now(),done:!!x.done,
-      note:x.note?true:undefined,archived:num(x.archived),order:num(x.order),updated:num(x.updated),
+      note:x.note?true:undefined,own:x.own?true:undefined,archived:num(x.archived),order:num(x.order),updated:num(x.updated),
       items:x.items.filter(i=>i&&isId(i.id)).map(i=>trim({id:i.id,name:str(i.name),done:!!i.done,archived:num(i.archived)}))});
   }
   return {lists:clean,look:d.look&&typeof d.look==="object"?d.look:{}};
@@ -1179,12 +1234,15 @@ function applyBackup(data,replace){
     lists[id]=x;persist(id,true);n++;
   }
   if(replace)applyLook(data.look);
+  // merging keeps this phone's settings, but takes the custom list's name if it has none
+  else if(typeof data.look.own==="string"){try{if(!localStorage.getItem("nakup-own"))localStorage.setItem("nakup-own",data.look.own)}catch(e){}readCustom()}
   render();return n;
 }
 function applyLook(look){
   for(const k of LOOK){try{
-    if(typeof look[k]==="string")localStorage.setItem("nakup-"+k,look[k]);else localStorage.removeItem("nakup-"+k);
+    if(typeof look[k]==="string")localStorage.setItem("nakup-"+k,look[k]);else if(k!=="own")localStorage.removeItem("nakup-"+k);
   }catch(e){}}
+  readCustom();
   const get=(k,d)=>typeof look[k]==="string"?look[k]:d;
   setSize(get("size","100"));bg=get("bg","Bez vzoru");colorName=get("color","Modrá");setTone(get("tone","soft"));
   setHand(get("hand","right"));setSimple(get("simple","on")!=="off");
@@ -1222,8 +1280,8 @@ function offerImport(text){
   const data=readBackup(text);
   if(!data){toast("Tohle není záloha z této aplikace");return}
   incoming=data;
-  const all=Object.values(data.lists),notesN=all.filter(x=>x.note).length;
-  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN)+", úkolů: "+notesN+" (včetně archivu).";
+  const all=Object.values(data.lists),notesN=all.filter(x=>kindOf(x)==="notes").length,ownN=all.filter(x=>x.own).length;
+  $("impinfo").textContent="V záloze je seznamů: "+(all.length-notesN-ownN)+", úkolů: "+notesN+(ownN?", ve vlastním seznamu: "+ownN:"")+" (včetně archivu).";
   $("impbox").showModal();
 }
 function doImport(replace){
