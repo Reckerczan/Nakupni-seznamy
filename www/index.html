@@ -107,6 +107,7 @@ header{background:radial-gradient(120% 90% at 50% -10%,var(--shine),transparent 
 .top #back,.top #arch,.top #gear,.top #help{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 0 calc((100% - 18px)/4);height:54px;margin:0;padding:0 2px;border-radius:18px;font-weight:600;font-size:min(.75rem,3.3vw,14px);white-space:nowrap;overflow:hidden}
 .top button[hidden]{display:none!important}
 .top i{font-style:normal;font-size:20px;line-height:22px}
+#mode i{display:flex;align-items:center;height:22px;position:relative;top:-2px}
 #help i{font-weight:700}
 header h1,header p{text-align:center}
 /* right-handed: edit and delete on the left, checkbox on the right */
@@ -224,13 +225,7 @@ li[data-id]{position:relative;transition:scale .2s,opacity .2s,box-shadow .2s}
 .white #histclose{border-color:#8a909a}
 /* switch between shopping lists and notes, first slot on the main screen */
 .top #mode{display:flex;align-items:center;justify-content:center;flex:0 0 calc((100% - 18px)/4);height:54px;padding:0 3px;border-radius:18px;background:var(--pill);border:1px solid var(--rim);box-shadow:inset 0 2px 1px var(--rim),0 3px 6px color-mix(in srgb,var(--accent) 45%,transparent);font-weight:600;font-size:min(11px,3.1vw);line-height:1.15;text-align:center;overflow:hidden}
-.top #mode{flex-direction:column;line-height:1.1}
-/* arrow stays at a fixed height, whatever the length of the label */
-.top #mode{justify-content:flex-start;padding-top:0;padding-bottom:8px;line-height:1.05}
-.top #mode{position:relative}
-.top #mode svg{position:absolute;top:3px;left:50%;transform:translateX(-50%)}
-/* the label sits on the bottom, level with the labels of the other buttons */
-.top #mode span{margin-top:auto}
+.top #mode{flex-direction:column;gap:2px;line-height:1.1}
 .top #mode:active{transform:translateY(2px);box-shadow:none}
 .white .top #mode{border-color:#b9bec6}
 /* dark colours: more see-through top and bottom bars */
@@ -298,7 +293,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><button id="mode" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg><span>Kategorie</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
+<div class="top"><button id="mode" aria-haspopup="dialog"><i><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></i><span>Kategorie</span></button><button id="back" hidden><i>‹</i><span>Seznamy</span></button><button id="arch"><i>🗄️</i><span>Archiv</span></button><button id="gear"><i>⚙️</i><span>Nastavení</span></button><button id="help"><i>?</i><span>Nápověda</span></button></div>
 <h1 id="title">Nákupní seznamy</h1>
 <p id="info">Načítám…</p>
 <div class="bar" id="bar" hidden><i></i></div>
@@ -435,7 +430,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.67<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.68<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -1021,6 +1016,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.68","30.12.2026","Úprava tlačítka Kategorie."],
 ["1.67","30.12.2026","Vlastní seznam a menu Kategorie."],
 ["1.66","28.12.2026","Ikony košíku a úkolů v horní liště."],
 ["1.65","28.12.2026","Úprava textů."],
