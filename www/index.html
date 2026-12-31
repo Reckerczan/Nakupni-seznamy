@@ -430,7 +430,7 @@ try{paintColors(localStorage.getItem("nakup-color"),localStorage.getItem("nakup-
 <h4>🔒 Zámek</h4><p>V Nastavení v části Zámek. Aplikace se pak otevře až po ověření otiskem prstu, případně PINem nebo gestem telefonu. Znovu se zamkne po minutě mimo aplikaci. Data ani zálohy se tím nešifrují.</p>
 <h4>🔔 Nová verze</h4><p>Po spuštění s připojením k internetu aplikace zkontroluje, jestli vyšla novější verze, a nabídne její stažení. Nic se neinstaluje samo. Po aktualizaci se jednou ukáže, co se změnilo. Volbou „Příště nezobrazovat“ upozornění vypnete; aktualizaci pak zkontrolujete ručně v Nastavení v části Aktualizace, kde jde upozornění i znovu zapnout.</p>
 <!-- verze: navýšit o 0.01 při každé aktualizaci, velké skoky určuje autor -->
-<p class="author"><i>© <span id="year"></span> Recker, verze: 1.69<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
+<p class="author"><i>© <span id="year"></span> Recker, verze: 1.70<br><a href="mailto:recker@seznam.cz" style="color:inherit">recker@seznam.cz</a></i></p>
 <button id="helpclose">Zpět</button></dialog>
 <dialog id="game"><canvas id="g-road" aria-label="Závodní hra"></canvas>
 <div id="g-panel"><div class="box">
@@ -667,7 +667,12 @@ function place(){
 }
 function autoScroll(){
   if(!drag?.on)return;
-  const step=drag.y<document.querySelector("header").getBoundingClientRect().bottom+30?-8:drag.y>innerHeight-130?8:0;
+  const head=document.querySelector("header").getBoundingClientRect().bottom,foot=$("form").offsetHeight?$("form").getBoundingClientRect().top:innerHeight;
+  const rows=drag.li.parentNode.children,last=rows[rows.length-1];
+  let step=0;
+  // scroll only until the first or last row of the held row's own section is in view
+  if(drag.y<head+30)step=-Math.min(8,Math.max(0,head+12-slot(rows[0])));
+  else if(drag.y>innerHeight-130)step=Math.min(8,Math.max(0,slot(last)+last.offsetHeight+12-foot));
   if(step){scrollBy(0,step);place()}
   requestAnimationFrame(autoScroll);
 }
@@ -1016,6 +1021,7 @@ function showStats(){
 }
 $("statbox").addEventListener("toggle",e=>{if(e.target.open)showStats()});
 const HISTORY=[
+["1.70","31.12.2026","Oprava rolování při přesouvání položek."],
 ["1.69","30.12.2026","Nákupní seznamy přejmenovány na Nákupy."],
 ["1.68","30.12.2026","Úprava tlačítka Kategorie."],
 ["1.67","30.12.2026","Vlastní seznam a menu Kategorie."],
